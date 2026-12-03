@@ -322,7 +322,7 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-white/35">
-            © {new Date().getFullYear()} HEXGUARD. University project prototype.
+            © 2026 HEXGUARD. University project prototype.
           </p>
 
           <Link
