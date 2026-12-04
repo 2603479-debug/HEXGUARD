@@ -384,7 +384,7 @@ export default function AboutPage() {
             </div>
 
             <p className="text-center text-sm text-gray-500">
-              © {new Date().getFullYear()} HEX-GUARD. All rights reserved.
+              © 2026 HEX-GUARD. All rights reserved.
             </p>
 
             <Link
