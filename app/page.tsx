@@ -24,6 +24,7 @@ import {
   Scale,
   BookOpen,
   ClipboardList,
+  FileSearch,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase";
@@ -117,6 +118,14 @@ const services = [
     href: "/case-matcher",
     icon: ClipboardList,
     number: "08",
+  },
+  {
+    name: "Metadata Viewer",
+    description:
+      "Inspect image and document metadata to identify possible privacy risks.",
+    href: "/metadata-viewer",
+    icon: FileSearch,
+    number: "09",
   },
 ];
 
@@ -484,7 +493,7 @@ export default function ClientDashboard() {
           </section>
         </div>
 
-        {/* NEW: Cyber Safety Services */}
+        {/* Cyber Safety Services */}
         <section className="mt-10">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -517,7 +526,6 @@ export default function ClientDashboard() {
                   href={service.href}
                   className="group relative overflow-hidden rounded-2xl border border-[#3B0F6A]/80 bg-white/[0.035] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
                 >
-                  {/* Decorative glow */}
                   <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#3B0F6A]/30 blur-3xl transition group-hover:bg-[#64E9F5]/10" />
 
                   <div className="relative">
