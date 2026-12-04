@@ -20,7 +20,7 @@ import {
   AlertCircle,
   ShieldAlert,
   BookOpen,
-  Search,
+  FileSearch,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -184,6 +184,12 @@ export default function DashboardPage() {
       description: "Explore potentially relevant legal provisions based on an incident description.",
       href: "/case-matcher",
       icon: ClipboardList,
+    },
+    {
+      name: "Metadata Viewer",
+      description: "Inspect image and document metadata and identify possible privacy risks.",
+      href: "/metadata-viewer",
+      icon: FileSearch,
     },
   ];
 
@@ -359,7 +365,7 @@ export default function DashboardPage() {
                 Cyber Safety Services
               </h2>
               <p className="mt-2 text-sm text-gray-400">
-                Explore all eight tools and services available on the platform.
+                Explore all nine tools and services available on the platform.
               </p>
             </div>
 
@@ -384,7 +390,7 @@ export default function DashboardPage() {
                     </div>
 
                     <span className="text-xs text-gray-500">
-                      TOOL 0{index + 1}
+                      TOOL {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
 
