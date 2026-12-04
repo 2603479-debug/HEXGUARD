@@ -19,6 +19,8 @@ import {
   Activity,
   LockKeyhole,
   Settings,
+  ClipboardList,
+  UserCheck,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -38,16 +40,37 @@ type Lawyer = {
   created_at: string | null;
 };
 
+type CyberReport = {
+  id: string;
+  user_id: string;
+  incident_type: string;
+  description: string;
+  incident_date: string | null;
+  platform: string | null;
+  internal_status: string | null;
+  created_at: string | null;
+  assigned_lawyer_id: string | null;
+};
+
 export default function AdminDashboard() {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
 
   const [loading, setLoading] = useState(true);
   const [admin, setAdmin] = useState(false);
+
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
+  const [reports, setReports] = useState<CyberReport[]>([]);
+
+  const [selectedLawyers, setSelectedLawyers] = useState<
+    Record<string, string>
+  >({});
+
   const [message, setMessage] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [assigningId, setAssigningId] = useState<string | null>(null);
 
+  // Load lawyer applications
   const loadLawyers = useCallback(async () => {
     const { data, error } = await supabase
       .from("lawyers")
@@ -57,14 +80,50 @@ export default function AdminDashboard() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      setMessage("Could not load applications: " + error.message);
+      setMessage("Could not load lawyer applications: " + error.message);
       return;
     }
 
     setLawyers((data || []) as Lawyer[]);
-    setMessage("");
   }, [supabase]);
 
+  // Load cybercrime reports
+  const loadReports = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("cyber_reports")
+      .select(
+        "id, user_id, incident_type, description, incident_date, platform, internal_status, created_at, assigned_lawyer_id"
+      )
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMessage("Could not load cybercrime reports: " + error.message);
+      return;
+    }
+
+    const loadedReports = (data || []) as CyberReport[];
+    setReports(loadedReports);
+
+    // Keep existing assignments selected in the dropdowns.
+    setSelectedLawyers((previous) => {
+      const updated = { ...previous };
+
+      loadedReports.forEach((report) => {
+        if (report.assigned_lawyer_id) {
+          updated[report.id] = report.assigned_lawyer_id;
+        }
+      });
+
+      return updated;
+    });
+  }, [supabase]);
+
+  const refreshDashboard = useCallback(async () => {
+    setMessage("");
+    await Promise.all([loadLawyers(), loadReports()]);
+  }, [loadLawyers, loadReports]);
+
+  // Check administrator access
   useEffect(() => {
     async function initialize() {
       const {
@@ -83,13 +142,16 @@ export default function AdminDashboard() {
       }
 
       setAdmin(true);
-      await loadLawyers();
+
+      await Promise.all([loadLawyers(), loadReports()]);
+
       setLoading(false);
     }
 
     initialize();
-  }, [router, supabase, loadLawyers]);
+  }, [router, supabase, loadLawyers, loadReports]);
 
+  // Approve or reject lawyer applications
   async function updateStatus(
     lawyerId: string,
     status: "approved" | "rejected"
@@ -111,18 +173,65 @@ export default function AdminDashboard() {
       .eq("id", lawyerId);
 
     if (error) {
-      setMessage("Update failed: " + error.message);
+      setMessage("Lawyer update failed: " + error.message);
     } else {
       setMessage(
         status === "approved"
-          ? "Application approved."
-          : "Application rejected."
+          ? "Lawyer application approved."
+          : "Lawyer application rejected."
       );
 
       await loadLawyers();
     }
 
     setUpdatingId(null);
+  }
+
+  // Assign an approved lawyer to a cybercrime report
+  async function assignLawyer(reportId: string) {
+    const lawyerId = selectedLawyers[reportId];
+
+    if (!lawyerId) {
+      setMessage("Please select a lawyer before assigning the case.");
+      return;
+    }
+
+    const selectedLawyer = lawyers.find(
+      (lawyer) =>
+        lawyer.id === lawyerId &&
+        lawyer.verification_status === "approved"
+    );
+
+    if (!selectedLawyer) {
+      setMessage("Only approved lawyers can be assigned to cases.");
+      return;
+    }
+
+    const confirmation = window.confirm(
+      `Assign this case to ${selectedLawyer.full_name}?`
+    );
+
+    if (!confirmation) return;
+
+    setAssigningId(reportId);
+    setMessage("");
+
+    const { error } = await supabase.rpc("admin_assign_case", {
+      p_case_id: reportId,
+      p_lawyer_id: lawyerId,
+    });
+
+    if (error) {
+      setMessage("Case assignment failed: " + error.message);
+    } else {
+      setMessage(
+        `Case successfully assigned to ${selectedLawyer.full_name}.`
+      );
+
+      await loadReports();
+    }
+
+    setAssigningId(null);
   }
 
   async function logout() {
@@ -153,6 +262,14 @@ export default function AdminDashboard() {
     (lawyer) => lawyer.verification_status === "rejected"
   );
 
+  const assignedReports = reports.filter(
+    (report) => report.assigned_lawyer_id !== null
+  );
+
+  const unassignedReports = reports.filter(
+    (report) => !report.assigned_lawyer_id
+  );
+
   const sections = [
     {
       title: "Users",
@@ -170,8 +287,8 @@ export default function AdminDashboard() {
     },
     {
       title: "Reports",
-      description: "Internal cybercrime incident records.",
-      detail: "Private incident-record management is not connected yet.",
+      description: "Manage cybercrime incident records.",
+      detail: `${reports.length} reports currently recorded.`,
       icon: FileText,
       href: "#reports",
     },
@@ -242,7 +359,7 @@ export default function AdminDashboard() {
           </p>
         </section>
 
-        {/* Management navigation */}
+        {/* Navigation cards */}
         <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sections.map((section) => {
             const Icon = section.icon;
@@ -269,25 +386,36 @@ export default function AdminDashboard() {
           })}
         </section>
 
-        {/* Live lawyer statistics */}
-        <section id="lawyers" className="mb-10 scroll-mt-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold">
-                Lawyer Verification
-              </h2>
-              <p className="mt-1 text-sm text-gray-400">
-                Live application statistics from Supabase.
-              </p>
-            </div>
+        {/* Global message */}
+        {message && (
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/20 p-4 text-sm text-gray-200"
+          >
+            {message}
+          </div>
+        )}
 
-            <button
-              onClick={loadLawyers}
-              className="flex items-center gap-2 rounded-xl border border-[#64E9F5]/30 px-4 py-2 text-[#64E9F5] hover:bg-[#3B0F6A]/30"
-            >
-              <RefreshCw size={16} />
-              Refresh
-            </button>
+        {/* Refresh */}
+        <div className="mb-8 flex justify-end">
+          <button
+            onClick={refreshDashboard}
+            className="flex items-center gap-2 rounded-xl border border-[#64E9F5]/30 px-4 py-2 text-[#64E9F5] hover:bg-[#3B0F6A]/30"
+          >
+            <RefreshCw size={16} />
+            Refresh Dashboard
+          </button>
+        </div>
+
+        {/* Lawyer verification */}
+        <section id="lawyers" className="mb-12 scroll-mt-6">
+          <div className="mb-5">
+            <h2 className="text-2xl font-bold">
+              Lawyer Verification
+            </h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Review professional applications and verify credentials.
+            </p>
           </div>
 
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -296,19 +424,16 @@ export default function AdminDashboard() {
               value={lawyers.length}
               icon={<Users size={25} />}
             />
-
             <StatCard
               title="Pending"
               value={pending.length}
               icon={<Clock size={25} />}
             />
-
             <StatCard
               title="Approved"
               value={approved.length}
               icon={<CheckCircle size={25} />}
             />
-
             <StatCard
               title="Rejected"
               value={rejected.length}
@@ -316,29 +441,12 @@ export default function AdminDashboard() {
             />
           </div>
 
-          {message && (
-            <div
-              role="status"
-              className="mb-5 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/20 p-4 text-sm"
-            >
-              {message}
-            </div>
-          )}
-
           {lawyers.length === 0 ? (
-            <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-10 text-center">
-              <Scale
-                size={40}
-                className="mx-auto mb-4 text-[#64E9F5]"
-              />
-              <h3 className="text-xl font-semibold">
-                No lawyer applications yet
-              </h3>
-              <p className="mt-2 text-gray-400">
-                Applications submitted through the lawyer profile
-                page will appear here.
-              </p>
-            </div>
+            <EmptyState
+              icon={<Scale size={40} />}
+              title="No lawyer applications yet"
+              description="Applications submitted through the lawyer profile page will appear here."
+            />
           ) : (
             <div className="space-y-5">
               {lawyers.map((lawyer) => (
@@ -362,9 +470,9 @@ export default function AdminDashboard() {
                       </p>
                     </div>
 
-                    <span className="rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-3 py-1 text-xs text-[#64E9F5]">
-                      {lawyer.verification_status || "pending"}
-                    </span>
+                    <StatusBadge
+                      status={lawyer.verification_status || "pending"}
+                    />
                   </div>
 
                   <div className="grid gap-4 text-sm sm:grid-cols-2">
@@ -372,17 +480,14 @@ export default function AdminDashboard() {
                       label="Bar Council"
                       value={lawyer.bar_council}
                     />
-
                     <Detail
                       label="Registration Number"
                       value={lawyer.bar_registration_number}
                     />
-
                     <Detail
                       label="Education"
                       value={lawyer.education}
                     />
-
                     <Detail
                       label="Experience"
                       value={
@@ -446,6 +551,190 @@ export default function AdminDashboard() {
           )}
         </section>
 
+        {/* Cybercrime case management */}
+        <section id="reports" className="mb-12 scroll-mt-6">
+          <div className="mb-5">
+            <p className="mb-2 text-sm text-[#64E9F5]">
+              CASE MANAGEMENT
+            </p>
+
+            <h2 className="text-2xl font-bold">
+              Cybercrime Reports
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-400">
+              Review submitted reports and assign them to approved lawyers.
+            </p>
+          </div>
+
+          <div className="mb-6 grid gap-4 sm:grid-cols-3">
+            <StatCard
+              title="Total Reports"
+              value={reports.length}
+              icon={<ClipboardList size={25} />}
+            />
+
+            <StatCard
+              title="Unassigned Reports"
+              value={unassignedReports.length}
+              icon={<Clock size={25} />}
+            />
+
+            <StatCard
+              title="Assigned Reports"
+              value={assignedReports.length}
+              icon={<UserCheck size={25} />}
+            />
+          </div>
+
+          {reports.length === 0 ? (
+            <EmptyState
+              icon={<FileText size={40} />}
+              title="No cybercrime reports found"
+              description="Reports submitted through the client complaint form will appear here."
+            />
+          ) : (
+            <div className="space-y-5">
+              {reports.map((report) => {
+                const currentLawyer = lawyers.find(
+                  (lawyer) =>
+                    lawyer.id === report.assigned_lawyer_id
+                );
+
+                return (
+                  <article
+                    key={report.id}
+                    className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-5 md:p-7"
+                  >
+                    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-xl font-bold">
+                          {report.incident_type}
+                        </h3>
+
+                        <p className="mt-1 text-sm text-gray-400">
+                          Submitted:{" "}
+                          {formatDate(report.created_at)}
+                        </p>
+                      </div>
+
+                      <StatusBadge
+                        status={report.internal_status || "submitted"}
+                      />
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Detail
+                        label="Platform"
+                        value={report.platform}
+                      />
+
+                      <Detail
+                        label="Incident Date"
+                        value={formatDate(report.incident_date)}
+                      />
+                    </div>
+
+                    <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4">
+                      <p className="mb-2 text-xs text-gray-500">
+                        Incident Description
+                      </p>
+
+                      <p className="whitespace-pre-wrap break-words text-sm leading-7 text-gray-300">
+                        {report.description}
+                      </p>
+                    </div>
+
+                    <p className="mt-4 break-all text-xs text-gray-500">
+                      Report ID: {report.id}
+                    </p>
+
+                    <div className="mt-6 rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/15 p-4">
+                      <h4 className="mb-3 font-semibold text-[#64E9F5]">
+                        Lawyer Assignment
+                      </h4>
+
+                      {approved.length === 0 ? (
+                        <p className="text-sm text-yellow-300">
+                          No approved lawyers are available. Approve a
+                          lawyer application before assigning this report.
+                        </p>
+                      ) : (
+                        <>
+                          <label
+                            htmlFor={`lawyer-${report.id}`}
+                            className="mb-2 block text-sm text-gray-300"
+                          >
+                            Select an approved lawyer
+                          </label>
+
+                          <select
+                            id={`lawyer-${report.id}`}
+                            value={selectedLawyers[report.id] || ""}
+                            onChange={(event) =>
+                              setSelectedLawyers((previous) => ({
+                                ...previous,
+                                [report.id]: event.target.value,
+                              }))
+                            }
+                            className="w-full rounded-xl border border-[#64E9F5]/30 bg-[#040206] px-4 py-3 text-sm text-white outline-none focus:border-[#64E9F5]"
+                          >
+                            <option value="">
+                              Choose a lawyer
+                            </option>
+
+                            {approved.map((lawyer) => (
+                              <option
+                                key={lawyer.id}
+                                value={lawyer.id}
+                              >
+                                {lawyer.full_name}
+                                {lawyer.specialization
+                                  ? ` — ${lawyer.specialization}`
+                                  : ""}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            onClick={() => assignLawyer(report.id)}
+                            disabled={
+                              assigningId === report.id ||
+                              !selectedLawyers[report.id]
+                            }
+                            className="mt-4 flex items-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <UserCheck size={17} />
+
+                            {assigningId === report.id
+                              ? "Assigning..."
+                              : report.assigned_lawyer_id
+                                ? "Update Assignment"
+                                : "Assign Lawyer"}
+                          </button>
+                        </>
+                      )}
+
+                      {report.assigned_lawyer_id && (
+                        <div className="mt-4 border-t border-white/10 pt-4">
+                          <p className="text-xs text-gray-400">
+                            Currently assigned to
+                          </p>
+
+                          <p className="mt-1 font-semibold text-[#64E9F5]">
+                            {currentLawyer?.full_name ||
+                              "Assigned lawyer (profile unavailable)"}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {/* Users */}
         <PlaceholderSection
           id="users"
@@ -456,19 +745,6 @@ export default function AdminDashboard() {
             "View registered user accounts",
             "Review account-related abuse reports",
             "Design a secure account suspension process",
-          ]}
-        />
-
-        {/* Reports */}
-        <PlaceholderSection
-          id="reports"
-          title="Incident Reports"
-          description="Internal records of cybercrime incidents."
-          icon={<FileText size={25} />}
-          items={[
-            "Private incident records",
-            "Restricted access to sensitive victim information",
-            "Specific authorization and audit trail for evidence access",
           ]}
         />
 
@@ -521,11 +797,10 @@ export default function AdminDashboard() {
           </div>
 
           <p className="text-sm leading-7 text-gray-300">
-            Access to victim evidence must be restricted by specific
-            permissions and recorded in an audit trail. Administrators
-            should only access information necessary for their assigned
-            duties. This dashboard does not currently implement those
-            evidence-access controls.
+            Case assignment is restricted through a database function
+            that checks the authenticated administrator role and verifies
+            the selected lawyer's approval status. Access to victim
+            evidence must remain separately restricted and audited.
           </p>
         </section>
 
@@ -534,6 +809,47 @@ export default function AdminDashboard() {
         </footer>
       </div>
     </main>
+  );
+}
+
+function formatDate(value: string | null) {
+  if (!value) return "Not provided";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not provided";
+
+  return date.toLocaleDateString("en-PK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const normalized = status.toLowerCase().replaceAll("_", " ");
+
+  const isApproved =
+    normalized === "approved" ||
+    normalized === "resolved" ||
+    normalized === "completed";
+
+  const isRejected =
+    normalized === "rejected" ||
+    normalized === "closed";
+
+  return (
+    <span
+      className={`rounded-full border px-3 py-1 text-xs capitalize ${
+        isApproved
+          ? "border-green-400/30 bg-green-500/10 text-green-300"
+          : isRejected
+            ? "border-red-400/30 bg-red-500/10 text-red-300"
+            : "border-yellow-400/30 bg-yellow-500/10 text-yellow-300"
+      }`}
+    >
+      {normalized}
+    </span>
   );
 }
 
@@ -568,6 +884,26 @@ function Detail({
       <p className="break-words text-gray-200">
         {value || "Not provided"}
       </p>
+    </div>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  description,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-10 text-center">
+      <div className="mb-4 flex justify-center text-[#64E9F5]">
+        {icon}
+      </div>
+      <h3 className="text-xl font-semibold">{title}</h3>
+      <p className="mt-2 text-gray-400">{description}</p>
     </div>
   );
 }

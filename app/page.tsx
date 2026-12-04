@@ -1,406 +1,574 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ShieldCheck,
-  Search,
-  MessageSquareWarning,
-  PhoneCall,
-  Scale,
-  Users,
-  FileSearch,
-  LockKeyhole,
+  FilePlus2,
+  FolderOpen,
+  CalendarDays,
+  Bell,
+  LogOut,
+  UserRound,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
   ArrowRight,
-  ChevronRight,
-  ShieldAlert,
-  BookOpen,
-  Bot,
+  RefreshCw,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase";
 
-const features = [
-  {
-    title: "URL Security Checker",
-    description:
-      "Check suspicious website links and identify potential online threats.",
-    icon: Search,
-    href: "/url-checker",
-    label: "Check URLs",
-  },
-  {
-    title: "Message Detector",
-    description:
-      "Analyze suspicious SMS, WhatsApp messages and emails for scam indicators.",
-    icon: MessageSquareWarning,
-    href: "/message-detector",
-    label: "Analyze Messages",
-  },
-  {
-    title: "Scam Call Checker",
-    description:
-      "Explore reported suspicious calls and share information about possible scams.",
-    icon: PhoneCall,
-    href: "/scam-call",
-    label: "Check Scam Calls",
-  },
-  {
-    title: "Cyberbullying Support",
-    description:
-      "Find guidance and resources for dealing with online harassment and abuse.",
-    icon: ShieldAlert,
-    href: "/cyberbullying",
-    label: "Get Support",
-  },
-  {
-    title: "Legal Assistant",
-    description:
-      "Explore general legal guidance and information about cybercrime issues.",
-    icon: Scale,
-    href: "/legal-assistant",
-    label: "Explore Legal Help",
-  },
-  {
-    title: "Find a Lawyer",
-    description:
-      "Explore lawyer profiles and request a consultation through the platform.",
-    icon: Users,
-    href: "/lawyers",
-    label: "Find Lawyers",
-  },
-  {
-    title: "Cyber Law Library",
-    description:
-      "Explore Pakistani cyber laws, PECA sections, digital evidence rules and legal provisions.",
-    icon: BookOpen,
-    href: "/cyber-laws",
-    label: "Explore Cyber Laws",
-  },
-  {
-    title: "Cyber Law Case Matcher",
-    description:
-      "Describe a cybercrime incident and discover potentially relevant Pakistani legal provisions.",
-    icon: FileSearch,
-    href: "/case-matcher",
-    label: "Match Your Case",
-  },
-];
+type CyberReport = {
+  id: string;
+  incident_type: string;
+  description: string;
+  incident_date: string | null;
+  platform: string | null;
+  internal_status: string | null;
+  created_at: string;
+};
 
-export default function Home() {
+type Appointment = {
+  id: string;
+  appointment_date: string | null;
+  status: string | null;
+  consultation_reason: string | null;
+};
+
+type UserProfile = {
+  full_name: string | null;
+  role: string;
+};
+
+type Notification = {
+  id: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+};
+
+export default function ClientDashboard() {
+  const supabase = createClient();
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [userName, setUserName] = useState("Client");
+  const [reports, setReports] = useState<CyberReport[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  async function loadDashboard() {
+    setLoading(true);
+    setError("");
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      window.location.href = "/login";
+      return;
+    }
+
+    const [
+      profileResponse,
+      reportsResponse,
+      appointmentsResponse,
+      notificationsResponse,
+    ] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", user.id)
+        .maybeSingle(),
+
+      supabase
+        .from("cyber_reports")
+        .select(
+          "id, incident_type, description, incident_date, platform, internal_status, created_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+
+      supabase
+        .from("appointments")
+        .select("id, appointment_date, status, consultation_reason")
+        .eq("client_id", user.id)
+        .order("created_at", { ascending: false }),
+
+      supabase
+        .from("notifications")
+        .select("id, title, message, is_read, created_at")
+        .eq("recipient_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(5),
+    ]);
+
+    if (profileResponse.error) {
+      setError("Unable to load your profile.");
+    } else {
+      setUserName(
+        profileResponse.data?.full_name || user.email?.split("@")[0] || "Client"
+      );
+
+      if (
+        profileResponse.data?.role &&
+        profileResponse.data.role !== "client"
+      ) {
+        setError("This dashboard is for client accounts.");
+      }
+    }
+
+    if (reportsResponse.error) {
+      setError((previous) =>
+        previous
+          ? `${previous} Unable to load your complaints.`
+          : "Unable to load your complaints."
+      );
+    } else {
+      setReports(reportsResponse.data || []);
+    }
+
+    if (appointmentsResponse.error) {
+      setError((previous) =>
+        previous
+          ? `${previous} Unable to load appointments.`
+          : "Unable to load appointments."
+      );
+    } else {
+      setAppointments(appointmentsResponse.data || []);
+    }
+
+    if (notificationsResponse.error) {
+      setError((previous) =>
+        previous
+          ? `${previous} Unable to load notifications.`
+          : "Unable to load notifications."
+      );
+    } else {
+      setNotifications(notificationsResponse.data || []);
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadDashboard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  }
+
+  const pendingReports = reports.filter((report) => {
+    const status = (report.internal_status || "").toLowerCase();
+    return !["closed", "resolved", "completed"].includes(status);
+  });
+
+  const unreadNotifications = notifications.filter(
+    (notification) => !notification.is_read
+  ).length;
+
+  function formatStatus(status: string | null) {
+    if (!status) return "Pending review";
+
+    return status
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#040206] text-white">
+        <div className="text-center">
+          <RefreshCw className="mx-auto mb-4 animate-spin text-[#64E9F5]" size={35} />
+          <p className="text-white/60">Loading your HEXGUARD dashboard...</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#040206] text-white">
-      {/* Background effects */}
+    <main className="min-h-screen bg-[#040206] text-white">
+      {/* Background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-[450px] w-[450px] rounded-full bg-[#3B0F6A]/30 blur-[150px]" />
-        <div className="absolute -right-40 top-60 h-[450px] w-[450px] rounded-full bg-[#64E9F5]/10 blur-[150px]" />
-        <div className="absolute bottom-0 left-1/3 h-[350px] w-[350px] rounded-full bg-[#3B0F6A]/20 blur-[140px]" />
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#3B0F6A]/30 blur-[140px]" />
+        <div className="absolute -right-40 top-60 h-96 w-96 rounded-full bg-[#64E9F5]/10 blur-[140px]" />
       </div>
 
       {/* Navigation */}
-      <nav className="relative z-10 border-b border-white/10 bg-[#040206]/70 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+      <nav className="relative z-10 border-b border-white/10 bg-[#040206]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <Link href="/" className="flex items-center gap-3">
-            <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-[#64E9F5]/30 bg-white/5">
-              <Image
-                src="/shield-logo.avif"
-                alt="HEXGUARD shield logo"
-                fill
-                priority
-                className="object-contain p-1"
-              />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#64E9F5]/30 bg-[#64E9F5]/10">
+              <ShieldCheck className="text-[#64E9F5]" size={27} />
             </div>
 
             <div>
-              <h1 className="text-xl font-black tracking-[0.16em]">
+              <h1 className="text-lg font-black tracking-[0.15em]">
                 HEX<span className="text-[#64E9F5]">GUARD</span>
               </h1>
-              <p className="text-[9px] tracking-[0.25em] text-white/40">
-                CYBER SECURITY & LEGAL SUPPORT
+              <p className="text-[9px] tracking-widest text-white/40">
+                CLIENT PORTAL
               </p>
             </div>
           </Link>
 
-          <div className="hidden items-center gap-7 text-sm text-white/65 md:flex">
-            <Link href="/" className="transition hover:text-[#64E9F5]">
-              Home
-            </Link>
-
-            <Link
-              href="/url-checker"
-              className="transition hover:text-[#64E9F5]"
-            >
-              Security Tools
-            </Link>
-
-            <Link
-              href="/legal-assistant"
-              className="transition hover:text-[#64E9F5]"
-            >
-              Legal Help
-            </Link>
-
-            <Link
-              href="/cyber-laws"
-              className="transition hover:text-[#64E9F5]"
-            >
-              Cyber Laws
-            </Link>
-
-            <Link
-              href="/case-matcher"
-              className="transition hover:text-[#64E9F5]"
-            >
-              Case Matcher
-            </Link>
-
-            <Link
-              href="/lawyers"
-              className="transition hover:text-[#64E9F5]"
-            >
-              Lawyers
-            </Link>
-          </div>
-
           <div className="flex items-center gap-3">
             <Link
-              href="/login"
-              className="rounded-xl border border-white/15 px-4 py-2 text-sm text-white/80 transition hover:border-[#64E9F5]/50 hover:text-[#64E9F5]"
+              href="/notifications"
+              className="relative rounded-xl border border-white/10 bg-white/5 p-3 text-white/70 transition hover:border-[#64E9F5]/40 hover:text-[#64E9F5]"
+              aria-label="Notifications"
             >
-              Login
+              <Bell size={19} />
+              {unreadNotifications > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#64E9F5] px-1 text-[10px] font-bold text-[#040206]">
+                  {unreadNotifications}
+                </span>
+              )}
             </Link>
 
-            <Link
-              href="/register"
-              className="hidden rounded-xl bg-[#64E9F5] px-4 py-2 text-sm font-bold text-[#040206] transition hover:bg-white sm:block"
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 transition hover:border-red-400/40 hover:text-red-300"
             >
-              Get Started
-            </Link>
+              <LogOut size={17} />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </div>
       </nav>
 
-      {/* Hero section */}
-      <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-28">
-        <div>
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#64E9F5]/25 bg-[#64E9F5]/10 px-4 py-2 text-xs font-medium tracking-wide text-[#64E9F5]">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#64E9F5]" />
-            YOUR DIGITAL SAFETY COMPANION
-          </div>
-
-          <h2 className="max-w-3xl text-5xl font-black leading-[1.12] tracking-tight sm:text-6xl lg:text-7xl">
-            Stay Safe in a{" "}
-            <span className="bg-gradient-to-r from-[#64E9F5] to-purple-400 bg-clip-text text-transparent">
-              Digital World.
-            </span>
-          </h2>
-
-          <p className="mt-7 max-w-xl text-base leading-8 text-white/55 sm:text-lg">
-            HEXGUARD brings cybersecurity awareness, online threat checking
-            and legal assistance together in one platform. Understand digital
-            risks and find guidance when you need it.
-          </p>
-
-          <div className="mt-9 flex flex-wrap gap-4">
-            <Link
-              href="/url-checker"
-              className="inline-flex items-center gap-3 rounded-xl bg-[#64E9F5] px-6 py-4 font-bold text-[#040206] shadow-lg shadow-[#64E9F5]/10 transition hover:-translate-y-1 hover:bg-white"
-            >
-              Explore Security Tools
-              <ArrowRight size={19} />
-            </Link>
-
-            <Link
-              href="/legal-assistant"
-              className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 font-semibold text-white transition hover:border-[#64E9F5]/50 hover:bg-white/10"
-            >
-              Legal Assistance
-              <Scale size={18} />
-            </Link>
-          </div>
-
-          <div className="mt-12 flex flex-wrap gap-8 border-t border-white/10 pt-7">
-            <div>
-              <p className="text-2xl font-bold text-[#64E9F5]">01</p>
-              <p className="mt-1 text-xs text-white/45">Cyber Protection</p>
-            </div>
-
-            <div>
-              <p className="text-2xl font-bold text-[#64E9F5]">02</p>
-              <p className="mt-1 text-xs text-white/45">Threat Awareness</p>
-            </div>
-
-            <div>
-              <p className="text-2xl font-bold text-[#64E9F5]">03</p>
-              <p className="mt-1 text-xs text-white/45">Legal Guidance</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Hero visual */}
-        <div className="relative mx-auto w-full max-w-lg">
-          <div className="absolute inset-5 rounded-full bg-[#3B0F6A]/40 blur-[90px]" />
-
-          <div className="relative rounded-[2rem] border border-[#64E9F5]/20 bg-gradient-to-br from-[#3B0F6A]/40 to-white/[0.03] p-8 shadow-2xl shadow-purple-950/40 backdrop-blur-xl sm:p-12">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-[0.2em] text-[#64E9F5]">
-                HEXGUARD SECURITY
-              </span>
-
-              <span className="flex items-center gap-2 text-xs text-white/50">
-                <span className="h-2 w-2 rounded-full bg-[#64E9F5]" />
-                DIGITAL SAFETY
-              </span>
-            </div>
-
-            <div className="relative mx-auto my-12 flex h-56 w-56 items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-[#64E9F5]/15" />
-              <div className="absolute inset-5 rounded-full border border-[#64E9F5]/20" />
-              <div className="absolute inset-10 rounded-full border border-purple-400/30" />
-              <div className="absolute inset-0 rounded-full bg-[#64E9F5]/5 blur-2xl" />
-
-              <div className="relative flex h-32 w-32 items-center justify-center rounded-[2rem] border border-[#64E9F5]/40 bg-[#040206]/80 shadow-[0_0_60px_rgba(100,233,245,0.16)]">
-                <ShieldCheck
-                  size={76}
-                  strokeWidth={1.3}
-                  className="text-[#64E9F5]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <LockKeyhole
-                  className="mb-3 text-[#64E9F5]"
-                  size={22}
-                />
-                <p className="text-sm font-semibold">Cyber Security</p>
-                <p className="mt-1 text-xs text-white/40">
-                  Digital awareness
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <Scale className="mb-3 text-[#64E9F5]" size={22} />
-                <p className="text-sm font-semibold">Legal Support</p>
-                <p className="mt-1 text-xs text-white/40">
-                  Access to guidance
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-center gap-2 text-xs text-white/35">
-              <ShieldCheck size={15} className="text-[#64E9F5]" />
-              Awareness is your first line of defence.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="relative z-10 border-t border-white/10 bg-white/[0.015] px-5 py-20 sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="text-xs font-bold tracking-[0.3em] text-[#64E9F5]">
-              WHAT HEXGUARD OFFERS
+      <div className="relative z-10 mx-auto max-w-7xl px-5 py-10">
+        {/* Welcome */}
+        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-3 text-xs font-bold tracking-[0.25em] text-[#64E9F5]">
+              YOUR PERSONAL SPACE
             </p>
 
-            <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
-              Your Digital Safety Toolkit
+            <h2 className="text-3xl font-black sm:text-4xl">
+              Welcome back, {userName}
             </h2>
 
-            <p className="mt-4 leading-7 text-white/50">
-              Explore tools and support designed to help users understand
-              cyber threats and access general legal guidance.
+            <p className="mt-3 text-sm text-white/50">
+              Manage your complaints, consultations and case progress.
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <Link
-                  key={feature.title}
-                  href={feature.href}
-                  className="group rounded-2xl border border-white/10 bg-white/[0.035] p-7 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/40 hover:bg-[#3B0F6A]/20"
-                >
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl border border-[#64E9F5]/20 bg-[#64E9F5]/10 text-[#64E9F5] transition group-hover:bg-[#64E9F5] group-hover:text-[#040206]">
-                    <Icon size={23} />
-                  </div>
-
-                  <h3 className="text-lg font-bold">{feature.title}</h3>
-
-                  <p className="mt-3 min-h-[72px] text-sm leading-6 text-white/50">
-                    {feature.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#64E9F5]">
-                    {feature.label}
-                    <ChevronRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <Link
+            href="/submit-complaint"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-4 font-bold text-[#040206] transition hover:bg-white"
+          >
+            <FilePlus2 size={19} />
+            Submit Complaint
+          </Link>
         </div>
-      </section>
 
-      {/* Assistant banner */}
-      <section className="relative z-10 px-5 py-20 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 rounded-3xl border border-[#64E9F5]/20 bg-gradient-to-r from-[#3B0F6A]/40 to-[#0c2530]/40 p-8 backdrop-blur-xl sm:p-12 lg:flex-row">
-          <div className="flex items-start gap-5">
-            <div className="rounded-2xl border border-[#64E9F5]/30 bg-[#64E9F5]/10 p-4 text-[#64E9F5]">
-              <Bot size={35} />
+        {/* Error */}
+        {error && (
+          <div className="mb-7 flex items-start gap-3 rounded-xl border border-yellow-400/20 bg-yellow-400/5 p-4 text-sm text-yellow-200">
+            <AlertCircle className="mt-0.5 shrink-0" size={19} />
+            <p>{error}</p>
+          </div>
+        )}
+
+        {/* Statistics */}
+        <div className="mb-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            title="Total Complaints"
+            value={reports.length}
+            icon={<FolderOpen size={23} />}
+          />
+
+          <StatCard
+            title="Active Cases"
+            value={pendingReports.length}
+            icon={<Clock size={23} />}
+          />
+
+          <StatCard
+            title="Appointments"
+            value={appointments.length}
+            icon={<CalendarDays size={23} />}
+          />
+
+          <StatCard
+            title="Unread Notifications"
+            value={unreadNotifications}
+            icon={<Bell size={23} />}
+          />
+        </div>
+
+        {/* Main grid */}
+        <div className="grid gap-7 lg:grid-cols-3">
+          {/* Complaints */}
+          <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl lg:col-span-2">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold">My Complaints</h3>
+                <p className="mt-1 text-sm text-white/40">
+                  Your recently submitted cybercrime reports
+                </p>
+              </div>
+
+              <Link
+                href="/my-cases"
+                className="flex items-center gap-1 text-sm text-[#64E9F5] hover:text-white"
+              >
+                View all <ArrowRight size={15} />
+              </Link>
             </div>
 
-            <div>
-              <h2 className="text-2xl font-bold">
-                Need help understanding a cyber issue?
-              </h2>
+            {reports.length === 0 ? (
+              <EmptyState
+                icon={<FolderOpen size={30} />}
+                title="No complaints yet"
+                description="Your submitted complaints will appear here."
+              />
+            ) : (
+              <div className="space-y-3">
+                {reports.slice(0, 5).map((report) => (
+                  <div
+                    key={report.id}
+                    className="rounded-xl border border-white/10 bg-black/20 p-4"
+                  >
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div>
+                        <p className="font-semibold">
+                          {report.incident_type}
+                        </p>
+                        <p className="mt-1 text-xs text-white/40">
+                          {report.platform || "Platform not specified"} ·{" "}
+                          {new Date(report.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
 
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
-                Explore the HEXGUARD assistant for general cybersecurity
-                information and legal guidance.
+                      <span className="w-fit rounded-full border border-[#64E9F5]/20 bg-[#64E9F5]/10 px-3 py-1.5 text-xs text-[#64E9F5]">
+                        {formatStatus(report.internal_status)}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/50">
+                      {report.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Quick actions */}
+          <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+            <h3 className="text-xl font-bold">Quick Actions</h3>
+            <p className="mb-6 mt-1 text-sm text-white/40">
+              Access your client services
+            </p>
+
+            <div className="space-y-3">
+              <ActionLink
+                href="/submit-complaint"
+                icon={<FilePlus2 size={20} />}
+                title="Submit a Complaint"
+                description="Report a cybercrime incident"
+              />
+
+              <ActionLink
+                href="/my-cases"
+                icon={<FolderOpen size={20} />}
+                title="Track My Cases"
+                description="View case progress"
+              />
+
+              <ActionLink
+                href="/consultations"
+                icon={<CalendarDays size={20} />}
+                title="Request Consultation"
+                description="Connect with a lawyer"
+              />
+
+              <ActionLink
+                href="/notifications"
+                icon={<Bell size={20} />}
+                title="Notifications"
+                description="View your latest updates"
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* Appointments */}
+        <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+          <div className="mb-6">
+            <h3 className="text-xl font-bold">My Consultations</h3>
+            <p className="mt-1 text-sm text-white/40">
+              Your lawyer consultation requests and appointments
+            </p>
+          </div>
+
+          {appointments.length === 0 ? (
+            <EmptyState
+              icon={<CalendarDays size={30} />}
+              title="No appointments yet"
+              description="Your consultation requests will appear here."
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {appointments.slice(0, 4).map((appointment) => (
+                <div
+                  key={appointment.id}
+                  className="rounded-xl border border-white/10 bg-black/20 p-5"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <CalendarDays className="text-[#64E9F5]" size={22} />
+                    <span className="rounded-full bg-[#3B0F6A]/40 px-3 py-1 text-xs text-[#64E9F5]">
+                      {formatStatus(appointment.status)}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-sm font-semibold">
+                    {appointment.appointment_date
+                      ? new Date(
+                          appointment.appointment_date
+                        ).toLocaleString()
+                      : "Date pending"}
+                  </p>
+
+                  <p className="mt-2 text-sm text-white/45">
+                    {appointment.consultation_reason ||
+                      "General consultation"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Notifications */}
+        <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-bold">Recent Notifications</h3>
+              <p className="mt-1 text-sm text-white/40">
+                Updates related to your account and cases
               </p>
             </div>
           </div>
 
-          <Link
-            href="/legal-assistant"
-            className="inline-flex shrink-0 items-center gap-3 rounded-xl bg-[#64E9F5] px-6 py-4 font-bold text-[#040206] transition hover:bg-white"
-          >
-            Open Assistant
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-      </section>
+          {notifications.length === 0 ? (
+            <EmptyState
+              icon={<Bell size={28} />}
+              title="No notifications"
+              description="New case updates will appear here."
+            />
+          ) : (
+            <div className="space-y-3">
+              {notifications.map((notification) => (
+                <div
+                  key={notification.id}
+                  className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
+                >
+                  <div className="mt-1 text-[#64E9F5]">
+                    {notification.is_read ? (
+                      <CheckCircle2 size={20} />
+                    ) : (
+                      <Bell size={20} />
+                    )}
+                  </div>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
-          <div>
-            <p className="font-black tracking-[0.15em]">
-              HEX<span className="text-[#64E9F5]">GUARD</span>
-            </p>
+                  <div className="min-w-0">
+                    <p className="font-semibold">{notification.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-white/50">
+                      {notification.message}
+                    </p>
+                    <p className="mt-2 text-xs text-white/30">
+                      {new Date(notification.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-            <p className="mt-1 text-xs text-white/35">
-              Cybersecurity Awareness & Legal Assistance Platform
-            </p>
-          </div>
-
-          <p className="text-xs text-white/35">
-            © 2026 HEXGUARD. University project prototype.
-          </p>
-
-          <Link
-            href="/login"
-            className="text-sm text-white/50 transition hover:text-[#64E9F5]"
-          >
-            Account Login
-          </Link>
-        </div>
-      </footer>
+        {/* Footer */}
+        <footer className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/30">
+          HEXGUARD Client Portal · Cybersecurity Awareness & Legal Support
+        </footer>
+      </div>
     </main>
+  );
+}
+
+function StatCard({
+  title,
+  value,
+  icon,
+}: {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+      <div className="mb-5 flex items-center justify-between">
+        <p className="text-sm text-white/50">{title}</p>
+        <span className="text-[#64E9F5]">{icon}</span>
+      </div>
+      <p className="text-3xl font-black">{value}</p>
+    </div>
+  );
+}
+
+function ActionLink({
+  href,
+  icon,
+  title,
+  description,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-4 transition hover:border-[#64E9F5]/40 hover:bg-[#3B0F6A]/20"
+    >
+      <span className="text-[#64E9F5]">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="mt-1 block text-xs text-white/40">
+          {description}
+        </span>
+      </span>
+      <ArrowRight size={16} className="shrink-0 text-white/40" />
+    </Link>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  description,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-white/10 bg-black/10 px-5 py-10 text-center">
+      <div className="mb-3 flex justify-center text-[#64E9F5]/70">
+        {icon}
+      </div>
+      <p className="font-semibold">{title}</p>
+      <p className="mt-2 text-sm text-white/40">{description}</p>
+    </div>
   );
 }
