@@ -21,6 +21,7 @@ import {
   ShieldAlert,
   BookOpen,
   FileSearch,
+  Users,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -104,7 +105,9 @@ export default function DashboardPage() {
     }
 
     if (
-      ["in progress", "in_progress", "under review", "under_review"].includes(value)
+      ["in progress", "in_progress", "under review", "under_review"].includes(
+        value
+      )
     ) {
       return {
         label: "In Progress",
@@ -139,57 +142,73 @@ export default function DashboardPage() {
   const services = [
     {
       name: "URL Security Checker",
-      description: "Check suspicious website links and identify potential URL threats.",
+      description:
+        "Check suspicious website links and identify potential URL threats.",
       href: "/url-checker",
       icon: LinkIcon,
     },
     {
       name: "Message Detector",
-      description: "Analyze suspicious messages and identify possible scam patterns.",
+      description:
+        "Analyze suspicious messages and identify possible scam patterns.",
       href: "/message-detector",
       icon: MessageSquare,
     },
     {
       name: "Scam Call Checker",
-      description: "Review suspicious call information and potential fraud attempts.",
+      description:
+        "Review suspicious call information and potential fraud attempts.",
       href: "/scam-call",
       icon: Phone,
     },
     {
       name: "Cyberbullying Support",
-      description: "Explore guidance and support for online harassment and cyberbullying.",
+      description:
+        "Explore guidance and support for online harassment and cyberbullying.",
       href: "/cyberbullying",
       icon: ShieldAlert,
     },
     {
       name: "Cybercrime Reports",
-      description: "Submit and manage your cybercrime incident reports.",
+      description:
+        "Submit and manage your cybercrime incident reports.",
       href: "/report",
       icon: FileText,
     },
     {
       name: "Legal Assistant",
-      description: "Get guided cyber safety and legal reporting information.",
+      description:
+        "Get guided cyber safety and legal reporting information.",
       href: "/legal-assistant",
       icon: Scale,
     },
     {
       name: "Cyber Law Library",
-      description: "Explore Pakistan's cyber laws and relevant legal provisions.",
+      description:
+        "Explore Pakistan's cyber laws and relevant legal provisions.",
       href: "/cyber-laws",
       icon: BookOpen,
     },
     {
       name: "Cyber Law Case Matcher",
-      description: "Explore potentially relevant legal provisions based on an incident description.",
+      description:
+        "Explore potentially relevant legal provisions based on an incident description.",
       href: "/case-matcher",
       icon: ClipboardList,
     },
     {
       name: "Metadata Viewer",
-      description: "Inspect image and document metadata and identify possible privacy risks.",
+      description:
+        "Inspect image and document metadata and identify possible privacy risks.",
       href: "/metadata-viewer",
       icon: FileSearch,
+    },
+    {
+      name: "About HEX-GUARD",
+      description:
+        "Meet HΞX-RΛIDΞR, explore our mission, vision, team and the purpose behind HEX-GUARD.",
+      href: "/about",
+      icon: Users,
     },
   ];
 
@@ -206,6 +225,7 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-[#040206] px-5 py-8 text-white">
       <div className="mx-auto max-w-6xl">
 
+        {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-10 w-10 text-[#64E9F5]" />
@@ -221,6 +241,7 @@ export default function DashboardPage() {
           </button>
         </header>
 
+        {/* Welcome Section */}
         <section className="mt-10">
           <div className="rounded-3xl border border-[#3B0F6A] bg-gradient-to-br from-[#3B0F6A]/40 to-white/[0.03] p-8 backdrop-blur-xl">
             <div className="flex items-center gap-3">
@@ -241,6 +262,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* Complaint Overview */}
         <section className="mt-10">
           <h2 className="mb-5 text-2xl font-bold">
             My Complaint Overview
@@ -267,6 +289,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* My Complaints */}
         <section className="mt-12">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-bold">My Complaints</h2>
@@ -355,6 +378,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* Cyber Safety Services */}
         <section className="mt-12">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -365,7 +389,7 @@ export default function DashboardPage() {
                 Cyber Safety Services
               </h2>
               <p className="mt-2 text-sm text-gray-400">
-                Explore all nine tools and services available on the platform.
+                Explore our cybersecurity tools, services and learn more about our team.
               </p>
             </div>
 
@@ -390,7 +414,9 @@ export default function DashboardPage() {
                     </div>
 
                     <span className="text-xs text-gray-500">
-                      TOOL {String(index + 1).padStart(2, "0")}
+                      {service.name === "About HEX-GUARD"
+                        ? "OUR TEAM"
+                        : `TOOL ${String(index + 1).padStart(2, "0")}`}
                     </span>
                   </div>
 
@@ -403,7 +429,9 @@ export default function DashboardPage() {
                   </p>
 
                   <p className="mt-5 text-sm font-semibold text-[#64E9F5]">
-                    Open Tool →
+                    {service.name === "About HEX-GUARD"
+                      ? "Meet HΞX-RΛIDΞR →"
+                      : "Open Tool →"}
                   </p>
                 </Link>
               );
@@ -411,8 +439,12 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* Footer */}
         <footer className="mt-16 border-t border-white/10 pt-6 text-center text-sm text-gray-400">
           HEX-GUARD — Your Digital Safety Companion
+          <p className="mt-2 text-xs text-[#64E9F5]">
+            A project by HΞX-RΛIDΞR
+          </p>
         </footer>
 
       </div>
