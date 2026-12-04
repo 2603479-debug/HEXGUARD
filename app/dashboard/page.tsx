@@ -18,6 +18,9 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  ShieldAlert,
+  BookOpen,
+  Search,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -100,7 +103,9 @@ export default function DashboardPage() {
       };
     }
 
-    if (["in progress", "in_progress", "under review"].includes(value)) {
+    if (
+      ["in progress", "in_progress", "under review", "under_review"].includes(value)
+    ) {
       return {
         label: "In Progress",
         style: "border-yellow-400/30 bg-yellow-400/10 text-yellow-300",
@@ -133,26 +138,32 @@ export default function DashboardPage() {
 
   const services = [
     {
-      name: "URL Checker",
-      description: "Check suspicious website links.",
+      name: "URL Security Checker",
+      description: "Check suspicious website links and identify potential URL threats.",
       href: "/url-checker",
       icon: LinkIcon,
     },
     {
       name: "Message Detector",
-      description: "Analyze suspicious messages.",
+      description: "Analyze suspicious messages and identify possible scam patterns.",
       href: "/message-detector",
       icon: MessageSquare,
     },
     {
-      name: "Scam Call",
-      description: "Review suspicious call information.",
+      name: "Scam Call Checker",
+      description: "Review suspicious call information and potential fraud attempts.",
       href: "/scam-call",
       icon: Phone,
     },
     {
+      name: "Cyberbullying Support",
+      description: "Explore guidance and support for online harassment and cyberbullying.",
+      href: "/cyberbullying",
+      icon: ShieldAlert,
+    },
+    {
       name: "Cybercrime Reports",
-      description: "Submit and manage your incident reports.",
+      description: "Submit and manage your cybercrime incident reports.",
       href: "/report",
       icon: FileText,
     },
@@ -164,8 +175,14 @@ export default function DashboardPage() {
     },
     {
       name: "Cyber Law Library",
-      description: "Explore Pakistan's cyber laws.",
+      description: "Explore Pakistan's cyber laws and relevant legal provisions.",
       href: "/cyber-laws",
+      icon: BookOpen,
+    },
+    {
+      name: "Cyber Law Case Matcher",
+      description: "Explore potentially relevant legal provisions based on an incident description.",
+      href: "/case-matcher",
       icon: ClipboardList,
     },
   ];
@@ -183,7 +200,6 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-[#040206] px-5 py-8 text-white">
       <div className="mx-auto max-w-6xl">
 
-        {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-10 w-10 text-[#64E9F5]" />
@@ -199,7 +215,6 @@ export default function DashboardPage() {
           </button>
         </header>
 
-        {/* Welcome */}
         <section className="mt-10">
           <div className="rounded-3xl border border-[#3B0F6A] bg-gradient-to-br from-[#3B0F6A]/40 to-white/[0.03] p-8 backdrop-blur-xl">
             <div className="flex items-center gap-3">
@@ -220,7 +235,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Complaint Statistics */}
         <section className="mt-10">
           <h2 className="mb-5 text-2xl font-bold">
             My Complaint Overview
@@ -247,7 +261,6 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* My Complaints */}
         <section className="mt-12">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-bold">My Complaints</h2>
@@ -336,28 +349,55 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Services */}
         <section className="mt-12">
-          <h2 className="mb-6 text-2xl font-bold">
-            Cyber Safety Services
-          </h2>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="mb-2 text-sm font-semibold tracking-wider text-[#64E9F5]">
+                HEX-GUARD TOOLS
+              </p>
+              <h2 className="text-2xl font-bold">
+                Cyber Safety Services
+              </h2>
+              <p className="mt-2 text-sm text-gray-400">
+                Explore all eight tools and services available on the platform.
+              </p>
+            </div>
+
+            <span className="rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-4 py-2 text-sm font-semibold text-[#64E9F5]">
+              {services.length} Services
+            </span>
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => {
+            {services.map((service, index) => {
               const Icon = service.icon;
 
               return (
                 <Link
                   key={service.name}
                   href={service.href}
-                  className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6 backdrop-blur-xl transition hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
+                  className="group rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
                 >
-                  <Icon className="mb-5 h-8 w-8 text-[#64E9F5]" />
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/40 p-3">
+                      <Icon className="h-7 w-7 text-[#64E9F5]" />
+                    </div>
 
-                  <h3 className="font-bold">{service.name}</h3>
+                    <span className="text-xs text-gray-500">
+                      TOOL 0{index + 1}
+                    </span>
+                  </div>
+
+                  <h3 className="font-bold transition group-hover:text-[#64E9F5]">
+                    {service.name}
+                  </h3>
 
                   <p className="mt-2 text-sm leading-6 text-gray-400">
                     {service.description}
+                  </p>
+
+                  <p className="mt-5 text-sm font-semibold text-[#64E9F5]">
+                    Open Tool →
                   </p>
                 </Link>
               );
