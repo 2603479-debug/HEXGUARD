@@ -13,6 +13,7 @@ import {
   ArrowRight,
   ChevronRight,
   ShieldAlert,
+  BookOpen,
   Bot,
 } from "lucide-react";
 
@@ -65,6 +66,22 @@ const features = [
     href: "/lawyers",
     label: "Find Lawyers",
   },
+  {
+    title: "Cyber Law Library",
+    description:
+      "Explore Pakistani cyber laws, PECA sections, digital evidence rules and legal provisions.",
+    icon: BookOpen,
+    href: "/cyber-laws",
+    label: "Explore Cyber Laws",
+  },
+  {
+    title: "Cyber Law Case Matcher",
+    description:
+      "Describe a cybercrime incident and discover potentially relevant Pakistani legal provisions.",
+    icon: FileSearch,
+    href: "/case-matcher",
+    label: "Match Your Case",
+  },
 ];
 
 export default function Home() {
@@ -90,6 +107,7 @@ export default function Home() {
                 className="object-contain p-1"
               />
             </div>
+
             <div>
               <h1 className="text-xl font-black tracking-[0.16em]">
                 HEX<span className="text-[#64E9F5]">GUARD</span>
@@ -104,13 +122,39 @@ export default function Home() {
             <Link href="/" className="transition hover:text-[#64E9F5]">
               Home
             </Link>
-            <Link href="/url-checker" className="transition hover:text-[#64E9F5]">
+
+            <Link
+              href="/url-checker"
+              className="transition hover:text-[#64E9F5]"
+            >
               Security Tools
             </Link>
-            <Link href="/legal-assistant" className="transition hover:text-[#64E9F5]">
+
+            <Link
+              href="/legal-assistant"
+              className="transition hover:text-[#64E9F5]"
+            >
               Legal Help
             </Link>
-            <Link href="/lawyers" className="transition hover:text-[#64E9F5]">
+
+            <Link
+              href="/cyber-laws"
+              className="transition hover:text-[#64E9F5]"
+            >
+              Cyber Laws
+            </Link>
+
+            <Link
+              href="/case-matcher"
+              className="transition hover:text-[#64E9F5]"
+            >
+              Case Matcher
+            </Link>
+
+            <Link
+              href="/lawyers"
+              className="transition hover:text-[#64E9F5]"
+            >
               Lawyers
             </Link>
           </div>
@@ -122,6 +166,7 @@ export default function Home() {
             >
               Login
             </Link>
+
             <Link
               href="/register"
               className="hidden rounded-xl bg-[#64E9F5] px-4 py-2 text-sm font-bold text-[#040206] transition hover:bg-white sm:block"
@@ -176,10 +221,12 @@ export default function Home() {
               <p className="text-2xl font-bold text-[#64E9F5]">01</p>
               <p className="mt-1 text-xs text-white/45">Cyber Protection</p>
             </div>
+
             <div>
               <p className="text-2xl font-bold text-[#64E9F5]">02</p>
               <p className="mt-1 text-xs text-white/45">Threat Awareness</p>
             </div>
+
             <div>
               <p className="text-2xl font-bold text-[#64E9F5]">03</p>
               <p className="mt-1 text-xs text-white/45">Legal Guidance</p>
@@ -196,6 +243,7 @@ export default function Home() {
               <span className="text-xs font-semibold tracking-[0.2em] text-[#64E9F5]">
                 HEXGUARD SECURITY
               </span>
+
               <span className="flex items-center gap-2 text-xs text-white/50">
                 <span className="h-2 w-2 rounded-full bg-[#64E9F5]" />
                 DIGITAL SAFETY
@@ -207,21 +255,34 @@ export default function Home() {
               <div className="absolute inset-5 rounded-full border border-[#64E9F5]/20" />
               <div className="absolute inset-10 rounded-full border border-purple-400/30" />
               <div className="absolute inset-0 rounded-full bg-[#64E9F5]/5 blur-2xl" />
+
               <div className="relative flex h-32 w-32 items-center justify-center rounded-[2rem] border border-[#64E9F5]/40 bg-[#040206]/80 shadow-[0_0_60px_rgba(100,233,245,0.16)]">
-                <ShieldCheck size={76} strokeWidth={1.3} className="text-[#64E9F5]" />
+                <ShieldCheck
+                  size={76}
+                  strokeWidth={1.3}
+                  className="text-[#64E9F5]"
+                />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <LockKeyhole className="mb-3 text-[#64E9F5]" size={22} />
+                <LockKeyhole
+                  className="mb-3 text-[#64E9F5]"
+                  size={22}
+                />
                 <p className="text-sm font-semibold">Cyber Security</p>
-                <p className="mt-1 text-xs text-white/40">Digital awareness</p>
+                <p className="mt-1 text-xs text-white/40">
+                  Digital awareness
+                </p>
               </div>
+
               <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
                 <Scale className="mb-3 text-[#64E9F5]" size={22} />
                 <p className="text-sm font-semibold">Legal Support</p>
-                <p className="mt-1 text-xs text-white/40">Access to guidance</p>
+                <p className="mt-1 text-xs text-white/40">
+                  Access to guidance
+                </p>
               </div>
             </div>
 
@@ -240,9 +301,11 @@ export default function Home() {
             <p className="text-xs font-bold tracking-[0.3em] text-[#64E9F5]">
               WHAT HEXGUARD OFFERS
             </p>
+
             <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
               Your Digital Safety Toolkit
             </h2>
+
             <p className="mt-4 leading-7 text-white/50">
               Explore tools and support designed to help users understand
               cyber threats and access general legal guidance.
@@ -290,8 +353,12 @@ export default function Home() {
             <div className="rounded-2xl border border-[#64E9F5]/30 bg-[#64E9F5]/10 p-4 text-[#64E9F5]">
               <Bot size={35} />
             </div>
+
             <div>
-              <h2 className="text-2xl font-bold">Need help understanding a cyber issue?</h2>
+              <h2 className="text-2xl font-bold">
+                Need help understanding a cyber issue?
+              </h2>
+
               <p className="mt-3 max-w-xl text-sm leading-7 text-white/55">
                 Explore the HEXGUARD assistant for general cybersecurity
                 information and legal guidance.
@@ -316,6 +383,7 @@ export default function Home() {
             <p className="font-black tracking-[0.15em]">
               HEX<span className="text-[#64E9F5]">GUARD</span>
             </p>
+
             <p className="mt-1 text-xs text-white/35">
               Cybersecurity Awareness & Legal Assistance Platform
             </p>
