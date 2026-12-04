@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -10,13 +11,21 @@ import {
   CalendarDays,
   Bell,
   LogOut,
-  UserRound,
   Clock,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
   RefreshCw,
+  Link as LinkIcon,
+  MessageSquare,
+  Phone,
+  ShieldAlert,
+  FileText,
+  Scale,
+  BookOpen,
+  ClipboardList,
 } from "lucide-react";
+
 import { createClient } from "@/lib/supabase";
 
 type CyberReport = {
@@ -36,11 +45,6 @@ type Appointment = {
   consultation_reason: string | null;
 };
 
-type UserProfile = {
-  full_name: string | null;
-  role: string;
-};
-
 type Notification = {
   id: string;
   title: string;
@@ -48,6 +52,73 @@ type Notification = {
   is_read: boolean;
   created_at: string;
 };
+
+const services = [
+  {
+    name: "URL Security Checker",
+    description:
+      "Check suspicious website links and identify potential URL threats.",
+    href: "/url-checker",
+    icon: LinkIcon,
+    number: "01",
+  },
+  {
+    name: "Message Detector",
+    description:
+      "Analyze suspicious messages and identify possible scam patterns.",
+    href: "/message-detector",
+    icon: MessageSquare,
+    number: "02",
+  },
+  {
+    name: "Scam Call Checker",
+    description:
+      "Review suspicious call information and potential fraud attempts.",
+    href: "/scam-call",
+    icon: Phone,
+    number: "03",
+  },
+  {
+    name: "Cyberbullying Support",
+    description:
+      "Explore guidance and support for online harassment and cyberbullying.",
+    href: "/cyberbullying",
+    icon: ShieldAlert,
+    number: "04",
+  },
+  {
+    name: "Cybercrime Reports",
+    description:
+      "Submit a cybercrime complaint and manage your submitted reports.",
+    href: "/submit-complaint",
+    icon: FileText,
+    number: "05",
+  },
+  {
+    name: "Legal Assistant",
+    description:
+      "Get guided cyber safety and legal reporting information.",
+    href: "/legal-assistant",
+    icon: Scale,
+    number: "06",
+  },
+  {
+    name: "Cyber Law Library",
+    description:
+      "Explore Pakistan's cyber laws and relevant legal provisions.",
+    href: "/cyber-laws",
+    icon: BookOpen,
+    number: "07",
+  },
+  {
+    name: "Cyber Law Case Matcher",
+    description:
+      "Explore potentially relevant legal provisions based on an incident description.",
+    href: "/case-matcher",
+    icon: ClipboardList,
+    number: "08",
+  },
+];
 
 export default function ClientDashboard() {
   const supabase = createClient();
@@ -111,7 +182,9 @@ export default function ClientDashboard() {
       setError("Unable to load your profile.");
     } else {
       setUserName(
-        profileResponse.data?.full_name || user.email?.split("@")[0] || "Client"
+        profileResponse.data?.full_name ||
+          user.email?.split("@")[0] ||
+          "Client"
       );
 
       if (
@@ -167,6 +240,7 @@ export default function ClientDashboard() {
 
   const pendingReports = reports.filter((report) => {
     const status = (report.internal_status || "").toLowerCase();
+
     return !["closed", "resolved", "completed"].includes(status);
   });
 
@@ -186,8 +260,13 @@ export default function ClientDashboard() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#040206] text-white">
         <div className="text-center">
-          <RefreshCw className="mx-auto mb-4 animate-spin text-[#64E9F5]" size={35} />
-          <p className="text-white/60">Loading your HEXGUARD dashboard...</p>
+          <RefreshCw
+            className="mx-auto mb-4 animate-spin text-[#64E9F5]"
+            size={35}
+          />
+          <p className="text-white/60">
+            Loading your HEXGUARD dashboard...
+          </p>
         </div>
       </main>
     );
@@ -226,6 +305,7 @@ export default function ClientDashboard() {
               aria-label="Notifications"
             >
               <Bell size={19} />
+
               {unreadNotifications > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#64E9F5] px-1 text-[10px] font-bold text-[#040206]">
                   {unreadNotifications}
@@ -343,6 +423,7 @@ export default function ClientDashboard() {
                         <p className="font-semibold">
                           {report.incident_type}
                         </p>
+
                         <p className="mt-1 text-xs text-white/40">
                           {report.platform || "Platform not specified"} ·{" "}
                           {new Date(report.created_at).toLocaleDateString()}
@@ -363,9 +444,10 @@ export default function ClientDashboard() {
             )}
           </section>
 
-          {/* Quick actions */}
+          {/* Quick Actions */}
           <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
             <h3 className="text-xl font-bold">Quick Actions</h3>
+
             <p className="mb-6 mt-1 text-sm text-white/40">
               Access your client services
             </p>
@@ -402,10 +484,86 @@ export default function ClientDashboard() {
           </section>
         </div>
 
+        {/* NEW: Cyber Safety Services */}
+        <section className="mt-10">
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-2 text-xs font-bold tracking-[0.25em] text-[#64E9F5]">
+                HEXGUARD PROTECTION CENTER
+              </p>
+
+              <h3 className="text-2xl font-black sm:text-3xl">
+                Cyber Safety Services
+              </h3>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
+                Explore security tools, cybercrime support and legal
+                resources available through HEXGUARD.
+              </p>
+            </div>
+
+            <span className="w-fit rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-4 py-2 text-sm font-semibold text-[#64E9F5]">
+              {services.length} Available Tools
+            </span>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((service) => {
+              const Icon = service.icon;
+
+              return (
+                <Link
+                  key={service.name}
+                  href={service.href}
+                  className="group relative overflow-hidden rounded-2xl border border-[#3B0F6A]/80 bg-white/[0.035] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
+                >
+                  {/* Decorative glow */}
+                  <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#3B0F6A]/30 blur-3xl transition group-hover:bg-[#64E9F5]/10" />
+
+                  <div className="relative">
+                    <div className="mb-5 flex items-center justify-between">
+                      <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/40 p-3 transition group-hover:border-[#64E9F5]/50 group-hover:bg-[#3B0F6A]/70">
+                        <Icon
+                          size={27}
+                          className="text-[#64E9F5]"
+                        />
+                      </div>
+
+                      <span className="text-xs font-bold tracking-widest text-white/25">
+                        TOOL {service.number}
+                      </span>
+                    </div>
+
+                    <h4 className="text-base font-bold transition group-hover:text-[#64E9F5]">
+                      {service.name}
+                    </h4>
+
+                    <p className="mt-3 min-h-[72px] text-sm leading-6 text-white/45">
+                      {service.description}
+                    </p>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                      <span className="text-sm font-semibold text-[#64E9F5]">
+                        Open Tool
+                      </span>
+
+                      <ArrowRight
+                        size={17}
+                        className="text-[#64E9F5] transition group-hover:translate-x-1"
+                      />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Appointments */}
-        <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+        <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
           <div className="mb-6">
             <h3 className="text-xl font-bold">My Consultations</h3>
+
             <p className="mt-1 text-sm text-white/40">
               Your lawyer consultation requests and appointments
             </p>
@@ -425,7 +583,11 @@ export default function ClientDashboard() {
                   className="rounded-xl border border-white/10 bg-black/20 p-5"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <CalendarDays className="text-[#64E9F5]" size={22} />
+                    <CalendarDays
+                      className="text-[#64E9F5]"
+                      size={22}
+                    />
+
                     <span className="rounded-full bg-[#3B0F6A]/40 px-3 py-1 text-xs text-[#64E9F5]">
                       {formatStatus(appointment.status)}
                     </span>
@@ -454,6 +616,7 @@ export default function ClientDashboard() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h3 className="text-xl font-bold">Recent Notifications</h3>
+
               <p className="mt-1 text-sm text-white/40">
                 Updates related to your account and cases
               </p>
@@ -482,12 +645,18 @@ export default function ClientDashboard() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="font-semibold">{notification.title}</p>
+                    <p className="font-semibold">
+                      {notification.title}
+                    </p>
+
                     <p className="mt-1 text-sm leading-6 text-white/50">
                       {notification.message}
                     </p>
+
                     <p className="mt-2 text-xs text-white/30">
-                      {new Date(notification.created_at).toLocaleString()}
+                      {new Date(
+                        notification.created_at
+                      ).toLocaleString()}
                     </p>
                   </div>
                 </div>
@@ -512,7 +681,7 @@ function StatCard({
 }: {
   title: string;
   value: number;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
@@ -520,6 +689,7 @@ function StatCard({
         <p className="text-sm text-white/50">{title}</p>
         <span className="text-[#64E9F5]">{icon}</span>
       </div>
+
       <p className="text-3xl font-black">{value}</p>
     </div>
   );
@@ -532,7 +702,7 @@ function ActionLink({
   description,
 }: {
   href: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
 }) {
@@ -542,13 +712,21 @@ function ActionLink({
       className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-4 transition hover:border-[#64E9F5]/40 hover:bg-[#3B0F6A]/20"
     >
       <span className="text-[#64E9F5]">{icon}</span>
+
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{title}</span>
+        <span className="block text-sm font-semibold">
+          {title}
+        </span>
+
         <span className="mt-1 block text-xs text-white/40">
           {description}
         </span>
       </span>
-      <ArrowRight size={16} className="shrink-0 text-white/40" />
+
+      <ArrowRight
+        size={16}
+        className="shrink-0 text-white/40"
+      />
     </Link>
   );
 }
@@ -558,7 +736,7 @@ function EmptyState({
   title,
   description,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
 }) {
@@ -567,8 +745,12 @@ function EmptyState({
       <div className="mb-3 flex justify-center text-[#64E9F5]/70">
         {icon}
       </div>
+
       <p className="font-semibold">{title}</p>
-      <p className="mt-2 text-sm text-white/40">{description}</p>
+
+      <p className="mt-2 text-sm text-white/40">
+        {description}
+      </p>
     </div>
   );
 }
