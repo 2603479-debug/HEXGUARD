@@ -71,14 +71,18 @@ export default function DashboardPage() {
 
         if (error) {
           console.error("Complaint loading error:", error);
-          setReportError("Unable to load your complaints. Please try again.");
+          setReportError(
+            "Unable to load your complaints. Please try again."
+          );
           return;
         }
 
         setReports((data ?? []) as Report[]);
       } catch (err) {
         console.error("Dashboard error:", err);
-        setReportError("Something went wrong while loading your dashboard.");
+        setReportError(
+          "Something went wrong while loading your dashboard."
+        );
       } finally {
         setLoading(false);
       }
@@ -204,9 +208,16 @@ export default function DashboardPage() {
       icon: FileSearch,
     },
     {
+      name: "Threat Intelligence",
+      description:
+        "Explore globally reported actively exploited vulnerabilities from the CISA Known Exploited Vulnerabilities catalog.",
+      href: "/threat-intelligence",
+      icon: ShieldAlert,
+    },
+    {
       name: "About HEX-GUARD",
       description:
-        "Meet HΞX-RΛIDΞR, explore our mission, vision, team and the purpose behind HEX-GUARD.",
+        "Meet the HEX-RAIDER team, explore our mission, vision, and the purpose behind HEX-GUARD.",
       href: "/about",
       icon: Users,
     },
@@ -401,6 +412,7 @@ export default function DashboardPage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
               const Icon = service.icon;
+              const isAbout = service.name === "About HEX-GUARD";
 
               return (
                 <Link
@@ -414,7 +426,7 @@ export default function DashboardPage() {
                     </div>
 
                     <span className="text-xs text-gray-500">
-                      {service.name === "About HEX-GUARD"
+                      {isAbout
                         ? "OUR TEAM"
                         : `TOOL ${String(index + 1).padStart(2, "0")}`}
                     </span>
@@ -429,8 +441,8 @@ export default function DashboardPage() {
                   </p>
 
                   <p className="mt-5 text-sm font-semibold text-[#64E9F5]">
-                    {service.name === "About HEX-GUARD"
-                      ? "Meet HΞX-RΛIDΞR →"
+                    {isAbout
+                      ? "Meet the team →"
                       : "Open Tool →"}
                   </p>
                 </Link>
@@ -443,7 +455,7 @@ export default function DashboardPage() {
         <footer className="mt-16 border-t border-white/10 pt-6 text-center text-sm text-gray-400">
           HEX-GUARD — Your Digital Safety Companion
           <p className="mt-2 text-xs text-[#64E9F5]">
-            A project by HΞX-RΛIDΞR
+            A project by HEX-RAIDER
           </p>
         </footer>
 
