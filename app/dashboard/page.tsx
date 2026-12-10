@@ -22,7 +22,6 @@ import {
   BookOpen,
   FileSearch,
   Users,
-  MailSearch,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -215,13 +214,7 @@ export default function DashboardPage() {
       href: "/threat-intelligence",
       icon: ShieldAlert,
     },
-    {
-      name: "Email Header Analyzer",
-      description:
-        "Inspect sender identity, Reply-To mismatches, SPF, DKIM, DMARC results, and suspicious email routing.",
-      href: "/email-header-analyzer",
-      icon: MailSearch,
-    },
+    
     {
       name: "About HEX-GUARD",
       description:
