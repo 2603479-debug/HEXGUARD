@@ -22,6 +22,7 @@ import {
   BookOpen,
   FileSearch,
   Users,
+  MailSearch,
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
@@ -213,6 +214,13 @@ export default function DashboardPage() {
         "Explore globally reported actively exploited vulnerabilities from the CISA Known Exploited Vulnerabilities catalog.",
       href: "/threat-intelligence",
       icon: ShieldAlert,
+    },
+    {
+      name: "Email Header Analyzer",
+      description:
+        "Inspect sender identity, Reply-To mismatches, SPF, DKIM, DMARC results, and suspicious email routing.",
+      href: "/email-header-analyzer",
+      icon: MailSearch,
     },
     {
       name: "About HEX-GUARD",
