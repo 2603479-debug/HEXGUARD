@@ -127,6 +127,14 @@ const services = [
     icon: FileSearch,
     number: "09",
   },
+  {
+    name: "Threat Intelligence",
+    description:
+      "Explore globally reported actively exploited vulnerabilities from the CISA Known Exploited Vulnerabilities catalog.",
+    href: "/threat-intelligence",
+    icon: ShieldAlert,
+    number: "10",
+  },
 ];
 
 export default function ClientDashboard() {
