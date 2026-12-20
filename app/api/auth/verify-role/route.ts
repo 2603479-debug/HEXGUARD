@@ -13,16 +13,21 @@ import {
 export async function GET() {
   try {
     const supabase = await createServerSupabaseClient();
+
     const {
       data: { user },
       error,
     } = await supabase.auth.getUser();
 
     if (error || !user) {
-      return NextResponse.json({ authenticated: false }, { status: 401 });
+      return NextResponse.json(
+        { authenticated: false },
+        { status: 401 }
+      );
     }
 
     const resolved = await resolveUserRole(supabase, user);
+
     return NextResponse.json({
       authenticated: true,
       userId: user.id,
@@ -34,6 +39,7 @@ export async function GET() {
     });
   } catch (err) {
     console.error("Verify-role GET error:", err);
+
     return NextResponse.json(
       { error: "Unable to verify session." },
       { status: 500 }
@@ -43,9 +49,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
+
+  // Rate-limit authentication attempts.
   if (!checkRateLimit(`verify-role:${ip}`, 30, 60_000)) {
     return NextResponse.json(
-      { error: "Too many authentication attempts. Please try again shortly." },
+      {
+        error:
+          "Too many authentication attempts. Please try again shortly.",
+      },
       { status: 429 }
     );
   }
@@ -54,12 +65,24 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as {
       selectedRole?: LoginRoleOption;
     };
-    const selectedRole: LoginRoleOption =
-      body.selectedRole === "lawyer" || body.selectedRole === "admin"
-        ? body.selectedRole
-        : "user";
+
+    // Validate the selected login portal.
+    if (
+      body?.selectedRole !== "user" &&
+      body?.selectedRole !== "lawyer" &&
+      body?.selectedRole !== "admin"
+    ) {
+      return NextResponse.json(
+        { error: "Please select a valid login portal." },
+        { status: 400 }
+      );
+    }
+
+    const selectedRole: LoginRoleOption = body.selectedRole;
 
     const supabase = await createServerSupabaseClient();
+
+    // Verify the authenticated user on the server.
     const {
       data: { user },
       error,
@@ -67,18 +90,24 @@ export async function POST(request: Request) {
 
     if (error || !user) {
       return NextResponse.json(
-        { error: "Authentication session could not be verified." },
+        {
+          error: "Authentication session could not be verified.",
+        },
         { status: 401 }
       );
     }
 
-    const { role, accountStatus, fullName } = await resolveUserRole(
-      supabase,
-      user
-    );
+    // Resolve the authoritative account role and status.
+    const { role, accountStatus, fullName } =
+      await resolveUserRole(supabase, user);
 
-    if (accountStatus === "blocked" || accountStatus === "soft_deleted") {
+    // Block unavailable accounts.
+    if (
+      accountStatus === "blocked" ||
+      accountStatus === "soft_deleted"
+    ) {
       await supabase.auth.signOut();
+
       return NextResponse.json(
         {
           error:
@@ -88,8 +117,10 @@ export async function POST(request: Request) {
       );
     }
 
+    // Block suspended accounts.
     if (accountStatus === "suspended") {
       await supabase.auth.signOut();
+
       return NextResponse.json(
         {
           error:
@@ -99,30 +130,38 @@ export async function POST(request: Request) {
       );
     }
 
-    // Strict check: selecting "Administrative Login" or "Lawyer Login"
-    // NEVER grants that role.
-    if (selectedRole === "admin" && role !== "admin") {
-      await supabase.auth.signOut();
+    // STRICT PORTAL SEPARATION
+    // User Login allows clients only.
+    // Lawyer Login allows lawyers only.
+    // Administrative Login allows administrators only.
+
+    const requiredRole =
+      selectedRole === "user" ? "client" : selectedRole;
+
+    if (role !== requiredRole) {
+      await supabase.auth.signOut({ scope: "local" });
+
+      let message = "Access denied.";
+
+      if (role === "admin") {
+        message =
+          "Access denied. Please sign in using Administrative Login.";
+      } else if (role === "lawyer") {
+        message =
+          "Access denied. Please sign in using Lawyer Login.";
+      } else if (role === "client") {
+        message =
+          "Access denied. Please sign in using User Login.";
+      }
+
       return NextResponse.json(
-        {
-          error:
-            "Access denied. This account does not have administrator privileges.",
-        },
+        { error: message },
         { status: 403 }
       );
     }
 
-    if (selectedRole === "lawyer" && role !== "lawyer" && role !== "admin") {
-      await supabase.auth.signOut();
-      return NextResponse.json(
-        {
-          error:
-            "This account is not registered as a lawyer. Please sign in using User Login.",
-        },
-        { status: 403 }
-      );
-    }
-
+    // Redirect only after authentication, account status
+    // and portal role have been verified.
     return NextResponse.json({
       verified: true,
       role,
@@ -131,8 +170,11 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("Verify-role POST error:", err);
+
     return NextResponse.json(
-      { error: "Unable to verify account privileges." },
+      {
+        error: "Unable to verify account privileges.",
+      },
       { status: 500 }
     );
   }
