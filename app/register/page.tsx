@@ -1,28 +1,31 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import BackToDashboard from "../components/BackToDashboard";
 import {
-  ShieldCheck,
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
-  User,
-  Mail,
+  Loader2,
   Lock,
-  ArrowRight,
-  CheckCircle,
+  Mail,
+  Scale,
+  ShieldCheck,
+  UserRound,
 } from "lucide-react";
-
 import { createClient } from "../../lib/supabase";
+import { AuthBrandPanel, AuthFooter } from "../components/AuthBranding";
 
 export default function RegisterPage() {
+  const [supabase] = useState(() => createClient());
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [accountType, setAccountType] = useState("client");
+  const [accountType, setAccountType] = useState<"client" | "lawyer">("client");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -30,10 +33,9 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function handleRegister(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
+  async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (loading) return;
 
     setError("");
     setSuccess("");
@@ -42,49 +44,49 @@ export default function RegisterPage() {
       setError("Please complete all required fields.");
       return;
     }
-
     if (password.length < 8) {
       setError("Your password must contain at least 8 characters.");
       return;
     }
-
     if (password !== confirmPassword) {
       setError("Your passwords do not match.");
       return;
     }
-
     if (!agreed) {
-      setError("Please accept the terms and privacy policy.");
+      setError("Please accept the Terms of Service and Privacy Policy.");
       return;
     }
 
     setLoading(true);
-
     try {
-      const supabase = createClient();
+      const origin =
+        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
 
-      const { data, error: signUpError } =
-        await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: {
-              full_name: fullName.trim(),
-              requested_role: accountType,
-            },
-            emailRedirectTo: `${window.location.origin}/login`,
+      // Note: Admin registration is intentionally NOT offered publicly.
+      // requested_role is informational only; lawyer access requires verification.
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            requested_role: accountType,
           },
-        });
+          emailRedirectTo: `${origin}/login`,
+        },
+      });
 
       if (signUpError) {
-        throw signUpError;
+        setError(signUpError.message);
+        return;
       }
 
       if (data.user) {
         setSuccess(
-          "Your registration was submitted successfully. Please check your email for a verification link before logging in."
+          accountType === "lawyer"
+            ? "Account created! Please verify your email, then sign in and submit your Bar Council credentials for administrator approval before accessing lawyer features."
+            : "Registration successful! Please check your email for a verification link before signing in."
         );
-
         setFullName("");
         setEmail("");
         setPassword("");
@@ -92,270 +94,262 @@ export default function RegisterPage() {
         setAccountType("client");
         setAgreed(false);
       }
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Registration failed. Please try again.";
-
-      setError(message);
+    } catch {
+      setError("Registration could not be completed. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0E0814] px-4 py-12 text-[#FFF1F2]">
-
-      {/* Smoked Violet & Peach Glow Background effects */}
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#12060E] text-[#F8FAFC]">
+      {/* Cosmic Wine & Sunset Gold Ambient Background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="hg-dot-grid absolute inset-0 opacity-35" />
-        <div className="hg-float absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-[#FDA4AF]/18 blur-[130px]" />
-        <div className="hg-float-slow absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-[#FDA4AF]/20 blur-[130px]" />
+        <div className="hg-float absolute -left-36 -top-24 h-[30rem] w-[30rem] rounded-full bg-[#3D1028]/80 blur-[140px]" />
+        <div className="hg-float-slow absolute -right-32 top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#F43F5E]/15 blur-[145px]" />
+        <div className="hg-float-fast absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#FBBF24]/12 blur-[130px]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-xl">
+      <main className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-5 py-10 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <section className="lg:col-span-6">
+          <AuthBrandPanel />
+        </section>
 
-        <div className="mb-6 flex justify-center">
-          <BackToDashboard
-            href="/"
-            label="Back to Home"
-            borderColor="rgba(253, 164, 175, 0.35)"
-            bgColor="rgba(253, 164, 175, 0.1)"
-            textColor="#FECDD3"
-            showDashboardIcon={false}
-          />
-        </div>
-
-        {/* Logo and heading */}
-        <div className="hg-fade-up mb-8 text-center">
-          <Link
-            href="/"
-            className="mb-6 inline-flex items-center gap-3"
-          >
-            <div className="hg-icon-bob flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FDA4AF]/40 bg-[#FDA4AF]/15 shadow-lg shadow-[#FDA4AF]/15">
-              <ShieldCheck className="h-8 w-8 text-[#FDA4AF]" />
-            </div>
-
-            <span className="text-2xl font-extrabold tracking-wider">
-              HEX<span className="text-[#FDA4AF]">-</span>GUARD
-            </span>
-          </Link>
-
-          <h1 className="hg-gradient-text bg-gradient-to-r from-[#FFE4E6] via-[#FDA4AF] to-[#FDA4AF] bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
-            Create Your Account
-          </h1>
-
-          <p className="mt-3 text-sm text-rose-100/70">
-            Join HEX-GUARD and take a step towards safer digital experiences.
-          </p>
-        </div>
-
-        {/* Registration form */}
-        <div className="hg-scale-in hg-delay-2 hg-card rounded-3xl border border-[#FDA4AF]/20 bg-[#1D1029]/75 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-9">
-
-          <form onSubmit={handleRegister} className="space-y-5">
-
-            {/* Full name */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Full Name
-              </label>
-
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
-                <User className="h-5 w-5 text-[#FDA4AF]" />
-
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                  autoComplete="name"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
-                  required
-                />
+        <section className="lg:col-span-6">
+          <div className="hg-scale-in mx-auto max-w-xl rounded-3xl border border-[#FB923C]/25 bg-[#1E0916]/75 p-6 shadow-2xl shadow-black/55 backdrop-blur-2xl sm:p-8">
+            <div className="mb-6 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black text-[#F8FAFC]">
+                  Create Your Account
+                </h2>
+                <p className="mt-1 text-xs text-[#CBD5E1]/75">
+                  Register as a client or apply as a legal professional
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#FBBF24]/30 bg-[#3D1028]/70 p-2.5 text-[#FBBF24]">
+                <ShieldCheck size={20} />
               </div>
             </div>
 
-            {/* Email */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Email Address
-              </label>
-
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
-                <Mail className="h-5 w-5 text-[#FDA4AF]" />
-
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  autoComplete="email"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Account type */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Account Type
-              </label>
-
-              <select
-                value={accountType}
-                onChange={(e) => setAccountType(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#1B1126] px-4 py-4 text-sm text-white outline-none transition focus:border-[#FDA4AF]"
+            {/* Account Type Selector (User & Lawyer ONLY — never Admin) */}
+            <div className="mb-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setAccountType("client")}
+                className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition ${
+                  accountType === "client"
+                    ? "border-[#FB923C]/70 bg-gradient-to-br from-[#FB923C]/20 to-[#3D1028]/80 shadow-lg shadow-[#FB923C]/10"
+                    : "border-white/10 bg-black/25 hover:border-white/25"
+                }`}
               >
-                <option value="client">Client</option>
-                <option value="lawyer">Lawyer</option>
-              </select>
-
-              <p className="mt-2 text-xs text-[#FECDD3]">
-                Lawyer accounts may require verification and approval.
-              </p>
-            </div>
-
-            {/* Password */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Password
-              </label>
-
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
-                <Lock className="h-5 w-5 text-[#FDA4AF]" />
-
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create a password"
-                  autoComplete="new-password"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
-                  required
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="text-[#FECDD3] hover:text-white"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
-
-              <p className="mt-2 text-xs text-[#FECDD3]">
-                Use at least 8 characters.
-              </p>
-            </div>
-
-            {/* Confirm password */}
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Confirm Password
-              </label>
-
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
-                <Lock className="h-5 w-5 text-[#FDA4AF]" />
-
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm your password"
-                  autoComplete="new-password"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
-                  required
-                />
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
+                <UserRound
+                  size={19}
+                  className={
+                    accountType === "client" ? "text-[#FB923C]" : "text-[#CBD5E1]"
                   }
-                  className="text-[#FECDD3] hover:text-white"
-                  aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
+                />
+                <div>
+                  <p className="text-xs font-bold text-[#F8FAFC]">Client User</p>
+                  <p className="text-[10px] text-[#CBD5E1]/70">
+                    Safety tools & reports
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAccountType("lawyer")}
+                className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-left transition ${
+                  accountType === "lawyer"
+                    ? "border-[#FBBF24]/70 bg-gradient-to-br from-[#FBBF24]/20 to-[#3D1028]/80 shadow-lg shadow-[#FBBF24]/10"
+                    : "border-white/10 bg-black/25 hover:border-white/25"
+                }`}
+              >
+                <Scale
+                  size={19}
+                  className={
+                    accountType === "lawyer" ? "text-[#FBBF24]" : "text-[#CBD5E1]"
                   }
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
+                />
+                <div>
+                  <p className="text-xs font-bold text-[#F8FAFC]">Lawyer</p>
+                  <p className="text-[10px] text-[#CBD5E1]/70">
+                    Requires verification
+                  </p>
+                </div>
+              </button>
             </div>
 
-            {/* Agreement */}
-            <label className="flex cursor-pointer items-start gap-3 text-sm text-[#FECDD3]">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#FDA4AF]"
-              />
-
-              <span>
-                I agree to use HEX-GUARD responsibly and accept its terms and
-                privacy policy.
-              </span>
-            </label>
-
-            {/* Error */}
-            {error && (
-              <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-300">
-                {error}
+            {accountType === "lawyer" && (
+              <div className="mb-4 rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10 p-3 text-[11px] leading-5 text-[#FEF3C7]">
+                Lawyer accounts remain pending until an administrator
+                independently verifies your Bar Council credentials.
               </div>
             )}
 
-            {/* Success */}
-            {success && (
-              <div className="flex gap-3 rounded-xl border border-green-400/30 bg-green-500/10 p-4 text-sm text-green-300">
-                <CheckCircle className="h-5 w-5 shrink-0" />
-                <p>{success}</p>
+            <form onSubmit={handleRegister} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
+                  Full Name
+                </label>
+                <div className="flex items-center rounded-xl border border-white/15 bg-black/35 px-4 focus-within:border-[#FB923C]">
+                  <UserRound className="h-4 w-4 text-[#FB923C]" />
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    autoComplete="name"
+                    required
+                    className="w-full bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-[#CBD5E1]/40"
+                  />
+                </div>
               </div>
-            )}
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FDA4AF] px-6 py-4 font-bold text-[#0E0814] transition duration-300 hover:bg-[#FECDD3] hover:shadow-lg hover:shadow-[#FDA4AF]/20 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Creating Account..." : "Create Account"}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
+                  Email Address
+                </label>
+                <div className="flex items-center rounded-xl border border-white/15 bg-black/35 px-4 focus-within:border-[#FB923C]">
+                  <Mail className="h-4 w-4 text-[#FB923C]" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    required
+                    className="w-full bg-transparent px-3 py-3 text-sm text-white outline-none placeholder:text-[#CBD5E1]/40"
+                  />
+                </div>
+              </div>
 
-              {!loading && <ArrowRight className="h-5 w-5" />}
-            </button>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
+                    Password
+                  </label>
+                  <div className="flex items-center rounded-xl border border-white/15 bg-black/35 px-3 focus-within:border-[#FB923C]">
+                    <Lock className="h-4 w-4 shrink-0 text-[#FB923C]" />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Min 8 chars"
+                      autoComplete="new-password"
+                      required
+                      className="w-full bg-transparent px-2.5 py-3 text-sm text-white outline-none placeholder:text-[#CBD5E1]/40"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label="Toggle password"
+                      className="text-[#CBD5E1]/70 hover:text-white"
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
 
-          </form>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
+                    Confirm
+                  </label>
+                  <div className="flex items-center rounded-xl border border-white/15 bg-black/35 px-3 focus-within:border-[#FB923C]">
+                    <Lock className="h-4 w-4 shrink-0 text-[#FB923C]" />
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repeat password"
+                      autoComplete="new-password"
+                      required
+                      className="w-full bg-transparent px-2.5 py-3 text-sm text-white outline-none placeholder:text-[#CBD5E1]/40"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      aria-label="Toggle confirm password"
+                      className="text-[#CBD5E1]/70 hover:text-white"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff size={16} />
+                      ) : (
+                        <Eye size={16} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-          {/* Login link */}
-          <div className="mt-7 border-t border-white/10 pt-6 text-center">
-            <p className="text-sm text-[#FECDD3]">
-              Already have an account?{" "}
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#CBD5E1]">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#FB923C]"
+                />
+                <span>
+                  I agree to the{" "}
+                  <Link href="/terms" className="text-[#FBBF24] underline">
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="text-[#FBBF24] underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+
+              {error && (
+                <div className="flex gap-2 rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/12 p-3 text-xs text-[#FECDD3]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{error}</p>
+                </div>
+              )}
+
+              {success && (
+                <div className="flex gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/12 p-3 text-xs text-emerald-200">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{success}</p>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="hg-btn hg-btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FB923C] to-[#FBBF24] px-6 py-4 text-sm font-extrabold text-[#12060E] shadow-xl shadow-[#FB923C]/20 disabled:opacity-60"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    Create Account
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-5 border-t border-white/10 pt-5 text-center text-xs text-[#CBD5E1]">
+              Already registered?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-[#FDA4AF] transition hover:text-white"
+                className="font-bold text-[#FBBF24] hover:text-[#FB923C]"
               >
-                Login here
+                Sign in here
               </Link>
             </p>
           </div>
-        </div>
+        </section>
+      </main>
 
-        <p className="mt-6 text-center text-xs text-[#FECDD3]/60">
-          HEX-GUARD — Your Digital Safety Companion
-        </p>
-
-      </div>
-    </main>
+      <AuthFooter />
+    </div>
   );
 }
