@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import {
   isMissingRelationOrColumnError,
-  isValidUuid,
-  logAdminAudit,
   requireAdmin,
   sanitizeText,
 } from "@/lib/admin-auth";
@@ -61,293 +59,75 @@ export async function GET(request: Request) {
   }
 }
 
+// Only return messages from the reviewed validation/security exceptions.
+function mutationError(error: { code?: string; message?: string }) {
+  const status =
+    error.code === "42501" ? 403 :
+    error.code === "22023" ? 400 :
+    error.code === "P0002" ? 404 : 500;
+  if (status === 500) console.error("Admin mutation failed:", error.code);
+  return NextResponse.json(
+    { error: status === 500 ? "Unable to complete the administrative action." :
+      error.message || "Administrative action rejected." },
+    { status }
+  );
+}
+
 export async function POST(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      mode?: "direct" | "all_lawyers" | "all_users" | "announcement";
-      recipient_id?: string;
-      title?: string;
-      message?: string;
-      notification_type?: string;
-      severity?: "info" | "warning" | "critical" | "success";
-      target_role?: "all" | "client" | "lawyer";
-      expires_at?: string | null;
-    };
-
-    const title = sanitizeText(body.title, 180);
-    const message = sanitizeText(body.message, 3000);
-    if (!title || !message) {
-      return NextResponse.json(
-        { error: "Title and message are required." },
-        { status: 400 }
-      );
-    }
-
-    if (body.mode === "announcement") {
-      const targetRole =
-        body.target_role === "client" || body.target_role === "lawyer"
-          ? body.target_role
-          : "all";
-      const severity =
-        body.severity === "warning" ||
-        body.severity === "critical" ||
-        body.severity === "success"
-          ? body.severity
-          : "info";
-
-      const { data: created, error } = await db
-        .from("announcements")
-        .insert({
-          title,
-          message,
-          severity,
-          target_role: targetRole,
-          created_by: currentAdmin.id,
-          expires_at: body.expires_at ? new Date(body.expires_at).toISOString() : null,
-        })
-        .select()
-        .single();
-
-      if (error) {
-        if (isMissingRelationOrColumnError(error)) {
-          return NextResponse.json(
-            {
-              error:
-                "Please run the SQL migration to create the announcements table.",
-            },
-            { status: 503 }
-          );
-        }
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
-      // Also fan out notifications so existing notification centers see it
-      let recipientsQuery = db.from("profiles").select("id");
-      if (targetRole !== "all") {
-        recipientsQuery = recipientsQuery.eq("role", targetRole);
-      }
-      const { data: targetProfiles } = await recipientsQuery;
-      if (targetProfiles && targetProfiles.length > 0) {
-        const rows = targetProfiles.map((p) => ({
-          recipient_id: p.id,
-          title: `[Announcement] ${title}`,
-          message,
-          notification_type: "announcement",
-          is_read: false,
-        }));
-        await db.from("notifications").insert(rows);
-      }
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "announcement.publish",
-        entityType: "announcement",
-        entityId: created.id,
-        newValues: { title, target_role: targetRole, severity },
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: "Announcement published.",
-        announcement: created,
-      });
-    }
-
-    if (body.mode === "all_lawyers" || body.mode === "all_users") {
-      const targetQuery =
-        body.mode === "all_lawyers"
-          ? db.from("lawyers").select("user_id").not("user_id", "is", null)
-          : db.from("profiles").select("id");
-
-      const { data: targets, error: tErr } = await targetQuery;
-      if (tErr) {
-        return NextResponse.json({ error: tErr.message }, { status: 400 });
-      }
-
-      const ids = Array.from(
-        new Set(
-          (targets ?? [])
-            .map((t) =>
-              String(
-                "user_id" in t ? t.user_id : (t as { id: string }).id
-              )
-            )
-            .filter(isValidUuid)
-        )
-      );
-
-      if (ids.length === 0) {
-        return NextResponse.json(
-          { error: "No eligible recipients found." },
-          { status: 404 }
-        );
-      }
-
-      const { error } = await db.from("notifications").insert(
-        ids.map((id) => ({
-          recipient_id: id,
-          title,
-          message,
-          notification_type: sanitizeText(
-            body.notification_type || "admin_broadcast",
-            60
-          ),
-          is_read: false,
-        }))
-      );
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
-      }
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: `notification.${body.mode}`,
-        entityType: "notification",
-        newValues: { title, recipient_count: ids.length },
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: `Notification sent to ${ids.length} recipient(s).`,
-      });
-    }
-
-    // Direct single-user notification
-    if (!isValidUuid(body.recipient_id)) {
-      return NextResponse.json(
-        { error: "Please select a valid recipient." },
-        { status: 400 }
-      );
-    }
-
-    const { error } = await db.from("notifications").insert({
-      recipient_id: body.recipient_id,
-      title,
-      message,
-      notification_type: sanitizeText(
-        body.notification_type || "admin_message",
-        60
-      ),
-      is_read: false,
-    });
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "notification.send_direct",
-      entityType: "notification",
-      entityId: body.recipient_id,
-      newValues: { title },
-    });
-
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body) || body.mode !== "announcement") {
     return NextResponse.json({
-      success: true,
-      message: "Notification sent successfully.",
-    });
-  } catch (err) {
-    console.error("Admin notifications POST error:", err);
-    return NextResponse.json(
-      { error: "Failed to send notification." },
-      { status: 500 }
-    );
+      error: "Only announcement publishing is enabled.",
+    }, { status: 405 });
   }
+  const title = sanitizeText(body.title, 180);
+  const message = sanitizeText(body.message, 3000);
+  if (!title || !message) {
+    return NextResponse.json({ error: "Title and message are required." }, { status: 400 });
+  }
+  const target = body.target_role ?? "all";
+  const severity = body.severity ?? "info";
+  if (!["all", "client", "lawyer"].includes(target) ||
+      !["info", "warning", "critical", "success"].includes(severity)) {
+    return NextResponse.json({ error: "Invalid announcement audience or severity." }, { status: 400 });
+  }
+  let expires: string | null = null;
+  if (body.expires_at !== undefined && body.expires_at !== null && body.expires_at !== "") {
+    if (typeof body.expires_at !== "string") {
+      return NextResponse.json({ error: "Invalid expiry date." }, { status: 400 });
+    }
+    const date = new Date(body.expires_at);
+    if (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now()) {
+      return NextResponse.json({ error: "Choose a future expiry date." }, { status: 400 });
+    }
+    expires = date.toISOString();
+  }
+  const { data, error } = await auth.db.rpc("hexguard_admin_publish_announcement", {
+    p_actor: auth.user.id,
+    p_title: title,
+    p_message: message,
+    p_target: target,
+    p_severity: severity,
+    p_expires: expires,
+  });
+  if (error) return mutationError(error);
+  return NextResponse.json({
+    success: true,
+    message: "Announcement published.",
+    announcement: data,
+  });
 }
 
 export async function PATCH(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      id?: string;
-      is_archived?: boolean;
-    };
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json(
-        { error: "Invalid announcement ID." },
-        { status: 400 }
-      );
-    }
-    const { error } = await db
-      .from("announcements")
-      .update({ is_archived: Boolean(body.is_archived) })
-      .eq("id", body.id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: body.is_archived ? "announcement.archive" : "announcement.restore",
-      entityType: "announcement",
-      entityId: body.id,
-    });
-    return NextResponse.json({
-      success: true,
-      message: body.is_archived
-        ? "Announcement archived."
-        : "Announcement restored.",
-    });
-  } catch (err) {
-    console.error("Announcements PATCH error:", err);
-    return NextResponse.json(
-      { error: "Failed to update announcement." },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({ error: "Announcement editing remains disabled." }, { status: 405 });
 }
 
 export async function DELETE(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-  try {
-    const body = (await request.json().catch(() => ({}))) as { id?: string };
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json(
-        { error: "Invalid announcement ID." },
-        { status: 400 }
-      );
-    }
-    const { error } = await db.from("announcements").delete().eq("id", body.id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "announcement.delete",
-      entityType: "announcement",
-      entityId: body.id,
-    });
-    return NextResponse.json({
-      success: true,
-      message: "Announcement deleted.",
-    });
-  } catch (err) {
-    console.error("Announcements DELETE error:", err);
-    return NextResponse.json(
-      { error: "Failed to delete announcement." },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({ error: "Permanent announcement deletion remains disabled." }, { status: 405 });
 }

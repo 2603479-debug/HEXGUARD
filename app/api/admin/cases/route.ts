@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import {
   isMissingRelationOrColumnError,
   isValidUuid,
-  logAdminAudit,
-  logCaseActivity,
   requireAdmin,
   sanitizeText,
 } from "@/lib/admin-auth";
@@ -138,14 +136,36 @@ export async function GET(request: Request) {
       });
     } else if (isMissingRelationOrColumnError(casesRes.error)) {
       migrationRequired = true;
-      const { data: reports } = await db
-        .from("cyber_reports")
-        .select(
-          "id, user_id, incident_type, description, incident_date, platform, internal_status, created_at, assigned_lawyer_id"
-        )
-        .order("created_at", { ascending: false });
+    } else {
+      throw new Error("Unable to read formal cases.");
+    }
 
-      cases = (reports ?? []).map((r) => {
+    // The formal table may exist but be empty. Include original reports
+    // that have not been converted, without resurrecting archived/deleted
+    // formal cases through their source reports.
+    const linkedIds = new Set<string>();
+    if (!migrationRequired) {
+      const { data: linked, error: linkError } = await db
+        .from("admin_cases")
+        .select("source_report_id")
+        .not("source_report_id", "is", null);
+      if (linkError) throw new Error("Unable to check linked cases.");
+      for (const item of linked ?? []) {
+        if (item.source_report_id) linkedIds.add(String(item.source_report_id));
+      }
+    }
+
+    const { data: reports, error: reportError } = await db
+      .from("cyber_reports")
+      .select(
+        "id, user_id, incident_type, description, incident_date, platform, internal_status, created_at, assigned_lawyer_id, priority, legal_hold, is_archived, archived_at, updated_at"
+      )
+      .order("created_at", { ascending: false });
+    if (reportError) throw new Error("Unable to read reports.");
+
+    cases.push(...(reports ?? [])
+      .filter((r) => !linkedIds.has(String(r.id)))
+      .map((r): AdminCaseRecord => {
         const uid = String(r.user_id);
         const lid = r.assigned_lawyer_id ? String(r.assigned_lawyer_id) : null;
         return {
@@ -158,27 +178,28 @@ export async function GET(request: Request) {
           assigned_lawyer_id: lid,
           assigned_lawyer_name: lid ? lawyerMap.get(lid)?.name ?? null : null,
           assigned_lawyer_specialization: lid
-            ? lawyerMap.get(lid)?.spec ?? null
-            : null,
+            ? lawyerMap.get(lid)?.spec ?? null : null,
           title: String(r.incident_type),
           category: String(r.incident_type),
           description: String(r.description),
           platform: r.platform ? String(r.platform) : null,
           incident_date: r.incident_date ? String(r.incident_date) : null,
-          priority: "medium",
+          priority: normalizePriority(r.priority as string | undefined),
           status: normalizeStatus(r.internal_status as string | undefined),
           confidential_notes: null,
           evidence_urls: [],
-          legal_hold: false,
-          is_archived: false,
-          archived_at: null,
+          legal_hold: Boolean(r.legal_hold),
+          is_archived: Boolean(r.is_archived),
+          archived_at: r.archived_at ? String(r.archived_at) : null,
           deleted_at: null,
           created_at: r.created_at ? String(r.created_at) : null,
-          updated_at: null,
+          updated_at: r.updated_at ? String(r.updated_at) : null,
           source: "cyber_reports",
         };
-      });
-    }
+      }));
+    cases.sort((a, b) =>
+      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
 
     if (archivedFilter === "active") {
       cases = cases.filter((c) => !c.is_archived);
@@ -228,463 +249,71 @@ export async function GET(request: Request) {
   }
 }
 
-/**
- * Create a formal case or convert a valid cybercrime report into a case.
- */
-export async function POST(request: Request) {
-  const auth = await requireAdmin(request);
-  if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      reportId?: string;
-      title?: string;
-      category?: string;
-      description?: string;
-      priority?: PriorityLevel;
-      user_id?: string;
-      platform?: string;
-      assigned_lawyer_id?: string;
-    };
-
-    let payload: Record<string, unknown>;
-    const caseNumber = `HG-${new Date().getFullYear()}-${Math.floor(
-      100000 + Math.random() * 900000
-    )}`;
-
-    if (body.reportId) {
-      if (!isValidUuid(body.reportId)) {
-        return NextResponse.json(
-          { error: "Invalid report ID." },
-          { status: 400 }
-        );
-      }
-
-      const { data: report, error: rErr } = await db
-        .from("cyber_reports")
-        .select("*")
-        .eq("id", body.reportId)
-        .maybeSingle();
-
-      if (rErr || !report) {
-        return NextResponse.json(
-          { error: "Source report not found." },
-          { status: 404 }
-        );
-      }
-
-      payload = {
-        case_number: caseNumber,
-        source_report_id: report.id,
-        user_id: report.user_id,
-        assigned_lawyer_id: report.assigned_lawyer_id || null,
-        title: sanitizeText(body.title || report.incident_type, 200),
-        category: sanitizeText(report.incident_type, 120),
-        description: sanitizeText(report.description, 10000),
-        platform: report.platform || null,
-        incident_date: report.incident_date || null,
-        priority: normalizePriority(body.priority || (report.priority as string)),
-        status: "pending",
-        evidence_urls: Array.isArray(report.evidence_urls)
-          ? report.evidence_urls
-          : [],
-        created_by: currentAdmin.id,
-      };
-    } else {
-      const title = sanitizeText(body.title, 200);
-      const category = sanitizeText(body.category, 120);
-      const description = sanitizeText(body.description, 10000);
-      if (!title || !category || !description) {
-        return NextResponse.json(
-          { error: "Title, category, and description are required." },
-          { status: 400 }
-        );
-      }
-      payload = {
-        case_number: caseNumber,
-        user_id: isValidUuid(body.user_id) ? body.user_id : null,
-        assigned_lawyer_id: isValidUuid(body.assigned_lawyer_id)
-          ? body.assigned_lawyer_id
-          : null,
-        title,
-        category,
-        description,
-        platform: sanitizeText(body.platform, 120) || null,
-        priority: normalizePriority(body.priority),
-        status: "pending",
-        created_by: currentAdmin.id,
-      };
-    }
-
-    const { data: created, error } = await db
-      .from("admin_cases")
-      .insert(payload)
-      .select()
-      .single();
-
-    if (error) {
-      if (isMissingRelationOrColumnError(error)) {
-        return NextResponse.json(
-          {
-            error:
-              "Please run the HexGuard SQL migration to enable formal case creation and conversion.",
-          },
-          { status: 503 }
-        );
-      }
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
-    await logCaseActivity({
-      db,
-      caseId: created.id,
-      reportId: body.reportId ?? null,
-      actorId: currentAdmin.id,
-      action: body.reportId ? "Converted from cybercrime report" : "Case created",
-      newValue: { case_number: caseNumber, status: "pending" },
-    });
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: body.reportId ? "report.convert_to_case" : "case.create",
-      entityType: "case",
-      entityId: created.id,
-      newValues: { case_number: caseNumber, source_report_id: body.reportId ?? null },
-      reason: body.reportId ? "Valid report converted into formal case" : "Created by administrator",
-    });
-
-    if (created.user_id) {
-      await db.from("notifications").insert({
-        recipient_id: created.user_id,
-        title: `Case Opened: ${caseNumber}`,
-        message: `Your report has been escalated to formal case ${caseNumber} and is queued for review.`,
-        notification_type: "case_update",
-        is_read: false,
-      });
-    }
-
-    return NextResponse.json({
-      success: true,
-      case: created,
-      message: `Case ${caseNumber} created successfully.`,
-    });
-  } catch (err) {
-    console.error("Admin cases POST error:", err);
-    return NextResponse.json(
-      { error: "Failed to create case." },
-      { status: 500 }
-    );
-  }
+// Only return messages from the reviewed validation/security exceptions.
+function mutationError(error: { code?: string; message?: string }) {
+  const status =
+    error.code === "42501" ? 403 :
+    error.code === "22023" ? 400 :
+    error.code === "P0002" ? 404 : 500;
+  if (status === 500) console.error("Admin mutation failed:", error.code);
+  return NextResponse.json(
+    { error: status === 500 ? "Unable to complete the administrative action." :
+      error.message || "Administrative action rejected." },
+    { status }
+  );
 }
 
 export async function PATCH(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, supabase, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      id?: string;
-      source?: "admin_cases" | "cyber_reports";
-      status?: CaseStatus;
-      priority?: PriorityLevel;
-      assigned_lawyer_id?: string | null;
-      confidential_notes?: string;
-      legal_hold?: boolean;
-      is_archived?: boolean;
-      reason?: string;
-      notify_user?: boolean;
-    };
-
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json({ error: "Invalid case ID." }, { status: 400 });
-    }
-
-    const reason = sanitizeText(body.reason || "", 500);
-    const source = body.source === "cyber_reports" ? "cyber_reports" : "admin_cases";
-
-    // Validate assigned lawyer is approved if assigning
-    let assignedLawyerName: string | null = null;
-    let assignedLawyerUserId: string | null = null;
-    if (body.assigned_lawyer_id) {
-      if (!isValidUuid(body.assigned_lawyer_id)) {
-        return NextResponse.json(
-          { error: "Invalid lawyer ID." },
-          { status: 400 }
-        );
-      }
-      const { data: lawyer } = await db
-        .from("lawyers")
-        .select("id, user_id, full_name, verification_status")
-        .eq("id", body.assigned_lawyer_id)
-        .maybeSingle();
-      if (!lawyer || lawyer.verification_status !== "approved") {
-        return NextResponse.json(
-          { error: "Only approved lawyers can be assigned to cases." },
-          { status: 400 }
-        );
-      }
-      assignedLawyerName = lawyer.full_name as string;
-      assignedLawyerUserId = lawyer.user_id ? String(lawyer.user_id) : null;
-    }
-
-    if (source === "cyber_reports") {
-      if (body.assigned_lawyer_id) {
-        // Reuse existing secure RPC for assignment
-        const { error: rpcErr } = await supabase.rpc("admin_assign_case", {
-          p_case_id: body.id,
-          p_lawyer_id: body.assigned_lawyer_id,
-        });
-        if (rpcErr) {
-          return NextResponse.json({ error: rpcErr.message }, { status: 400 });
-        }
-      }
-
-      const updates: Record<string, unknown> = {};
-      if (body.status && ALLOWED_STATUSES.includes(body.status)) {
-        updates.internal_status = body.status;
-      }
-      if (Object.keys(updates).length > 0) {
-        const { error: uErr } = await db
-          .from("cyber_reports")
-          .update(updates)
-          .eq("id", body.id);
-        if (uErr) {
-          return NextResponse.json({ error: uErr.message }, { status: 400 });
-        }
-      }
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "case.update",
-        entityType: "report",
-        entityId: body.id,
-        newValues: { ...updates, assigned_lawyer_id: body.assigned_lawyer_id ?? undefined },
-        reason: reason || "Updated from Case Management",
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: "Case updated successfully.",
-      });
-    }
-
-    // Formal admin_cases update
-    const { data: existing, error: exErr } = await db
-      .from("admin_cases")
-      .select("*")
-      .eq("id", body.id)
-      .maybeSingle();
-
-    if (exErr || !existing) {
-      return NextResponse.json({ error: "Case not found." }, { status: 404 });
-    }
-
-    const updates: Record<string, unknown> = {
-      updated_at: new Date().toISOString(),
-    };
-    const prev: Record<string, unknown> = {};
-
-    if (body.status && ALLOWED_STATUSES.includes(body.status)) {
-      prev.status = existing.status;
-      updates.status = body.status;
-    }
-    if (body.priority && ALLOWED_PRIORITIES.includes(body.priority)) {
-      prev.priority = existing.priority;
-      updates.priority = body.priority;
-    }
-    if (body.assigned_lawyer_id !== undefined) {
-      prev.assigned_lawyer_id = existing.assigned_lawyer_id;
-      updates.assigned_lawyer_id = body.assigned_lawyer_id;
-    }
-    if (body.confidential_notes !== undefined) {
-      updates.confidential_notes = sanitizeText(body.confidential_notes, 8000);
-    }
-    if (typeof body.legal_hold === "boolean") {
-      prev.legal_hold = existing.legal_hold;
-      updates.legal_hold = body.legal_hold;
-    }
-    if (typeof body.is_archived === "boolean") {
-      prev.is_archived = existing.is_archived;
-      updates.is_archived = body.is_archived;
-      updates.archived_at = body.is_archived ? new Date().toISOString() : null;
-    }
-
-    const { error: uErr } = await db
-      .from("admin_cases")
-      .update(updates)
-      .eq("id", body.id);
-
-    if (uErr) {
-      return NextResponse.json({ error: uErr.message }, { status: 400 });
-    }
-
-    // Sync status/lawyer back to source cyber_report if linked
-    if (existing.source_report_id) {
-      const reportSync: Record<string, unknown> = {};
-      if (updates.status) reportSync.internal_status = updates.status;
-      if (updates.assigned_lawyer_id !== undefined) {
-        reportSync.assigned_lawyer_id = updates.assigned_lawyer_id;
-      }
-      if (Object.keys(reportSync).length > 0) {
-        await db
-          .from("cyber_reports")
-          .update(reportSync)
-          .eq("id", existing.source_report_id);
-      }
-    }
-
-    await logCaseActivity({
-      db,
-      caseId: body.id,
-      reportId: existing.source_report_id ?? null,
-      actorId: currentAdmin.id,
-      action: body.assigned_lawyer_id
-        ? `Assigned to ${assignedLawyerName}`
-        : body.status
-          ? `Status changed to ${body.status.replace("_", " ")}`
-          : typeof body.is_archived === "boolean"
-            ? body.is_archived
-              ? "Case archived"
-              : "Case reopened"
-            : "Case updated",
-      previousValue: prev,
-      newValue: updates,
-      note: reason || null,
-    });
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "case.update",
-      entityType: "case",
-      entityId: body.id,
-      previousValues: prev,
-      newValues: updates,
-      reason: reason || "Case updated by administrator",
-    });
-
-    // Notify complainant on status or lawyer change
-    if (body.notify_user !== false && existing.user_id && (body.status || body.assigned_lawyer_id)) {
-      const parts: string[] = [];
-      if (body.status) {
-        parts.push(`status updated to "${body.status.replace("_", " ")}"`);
-      }
-      if (assignedLawyerName) {
-        parts.push(`assigned to ${assignedLawyerName}`);
-      }
-      await db.from("notifications").insert({
-        recipient_id: existing.user_id,
-        title: `Case Update: ${existing.case_number || existing.title}`,
-        message: `Your case has been ${parts.join(" and ")}.${reason ? ` Note: ${reason}` : ""}`,
-        notification_type: "case_update",
-        is_read: false,
-      });
-    }
-
-    if (assignedLawyerUserId) {
-      await db.from("notifications").insert({
-        recipient_id: assignedLawyerUserId,
-        title: `New Case Assigned: ${existing.case_number || existing.title}`,
-        message: `You have been assigned to investigate case "${existing.title}".`,
-        notification_type: "case_assignment",
-        is_read: false,
-      });
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "Case updated successfully.",
-    });
-  } catch (err) {
-    console.error("Admin cases PATCH error:", err);
-    return NextResponse.json(
-      { error: "Failed to update case." },
-      { status: 500 }
-    );
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body) || !isValidUuid(body.id)) {
+    return NextResponse.json({ error: "Invalid case request." }, { status: 400 });
   }
+  if (body.source !== undefined && body.source !== "admin_cases" && body.source !== "cyber_reports") {
+    return NextResponse.json({ error: "Invalid case source." }, { status: 400 });
+  }
+
+  const source = body.source === "cyber_reports" ? "cyber_reports" : "admin_cases";
+  const status = body.status === undefined ? null : body.status;
+  if (body.status !== undefined && !ALLOWED_STATUSES.includes(body.status)) {
+    return NextResponse.json({ error: "Invalid case status." }, { status: 400 });
+  }
+  const assign = Object.prototype.hasOwnProperty.call(body, "assigned_lawyer_id");
+  if (assign && body.assigned_lawyer_id !== null && !isValidUuid(body.assigned_lawyer_id)) {
+    return NextResponse.json({ error: "Invalid lawyer ID." }, { status: 400 });
+  }
+  if (!assign && status === null) {
+    return NextResponse.json({
+      error: "Only case status and lawyer assignment changes are enabled.",
+    }, { status: 405 });
+  }
+
+  const { error } = await auth.db.rpc("hexguard_admin_update_case", {
+    p_actor: auth.user.id,
+    p_id: body.id,
+    p_source: source,
+    p_status: status,
+    p_assign: assign,
+    p_lawyer: assign ? body.assigned_lawyer_id : null,
+    p_reason: sanitizeText(body.reason, 500) || "Updated from Case Management",
+    p_notify: body.notify_user !== false,
+  });
+  if (error) return mutationError(error);
+  return NextResponse.json({
+    success: true,
+    message: "Case status or lawyer assignment updated. Other fields were not changed.",
+  });
+}
+
+export async function POST(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+  return NextResponse.json({ error: "Formal case creation remains disabled." }, { status: 405 });
 }
 
 export async function DELETE(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      id?: string;
-      reason?: string;
-    };
-
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json({ error: "Invalid case ID." }, { status: 400 });
-    }
-    const reason = sanitizeText(body.reason || "", 500);
-    if (!reason) {
-      return NextResponse.json(
-        { error: "A deletion reason is required." },
-        { status: 400 }
-      );
-    }
-
-    const { data: existing } = await db
-      .from("admin_cases")
-      .select("id, legal_hold, case_number")
-      .eq("id", body.id)
-      .maybeSingle();
-
-    if (!existing) {
-      return NextResponse.json({ error: "Case not found." }, { status: 404 });
-    }
-    if (existing.legal_hold) {
-      return NextResponse.json(
-        {
-          error:
-            "This case is under legal hold and cannot be deleted until the hold is released.",
-        },
-        { status: 409 }
-      );
-    }
-
-    // Soft-delete per retention rules
-    const { error } = await db
-      .from("admin_cases")
-      .update({ deleted_at: new Date().toISOString(), is_archived: true })
-      .eq("id", body.id);
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "case.soft_delete",
-      entityType: "case",
-      entityId: body.id,
-      previousValues: { case_number: existing.case_number },
-      reason,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Case archived and removed from active queue.",
-    });
-  } catch (err) {
-    console.error("Admin cases DELETE error:", err);
-    return NextResponse.json(
-      { error: "Failed to delete case." },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({ error: "Case deletion remains disabled." }, { status: 405 });
 }

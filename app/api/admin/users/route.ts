@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import {
   isMissingRelationOrColumnError,
   isValidUuid,
-  logAdminAudit,
   requireAdmin,
   sanitizeText,
 } from "@/lib/admin-auth";
@@ -18,7 +17,6 @@ const ALLOWED_STATUSES: AccountStatus[] = [
   "blocked",
   "soft_deleted",
 ];
-const ALLOWED_ROLES: AppRole[] = ["client", "lawyer", "admin"];
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
@@ -96,7 +94,7 @@ export async function GET(request: Request) {
           const isBanned =
             Boolean(u.banned_until) &&
             new Date(u.banned_until as string).getTime() > Date.now();
-          const rawStatus = (p?.account_status as AccountStatus) || "active";
+          const rawStatus = (p?.account_status as AccountStatus) || "blocked";
           const effectiveStatus: AccountStatus =
             rawStatus === "soft_deleted"
               ? "soft_deleted"
@@ -149,7 +147,7 @@ export async function GET(request: Request) {
         full_name: p.full_name ? String(p.full_name) : null,
         phone: p.phone ? String(p.phone) : null,
         role: roleVal,
-        account_status: ((p.account_status as AccountStatus) || "active"),
+        account_status: ((p.account_status as AccountStatus) || "blocked"),
         suspended_reason: p.suspended_reason ? String(p.suspended_reason) : null,
         suspended_at: p.suspended_at ? String(p.suspended_at) : null,
         deleted_at: p.deleted_at ? String(p.deleted_at) : null,
@@ -218,470 +216,95 @@ export async function GET(request: Request) {
   }
 }
 
-async function countActiveAdmins(
-  adminClient: NonNullable<ReturnType<typeof Object>> | null,
-  db: { from: (t: string) => unknown },
-  currentUserId: string
-): Promise<number> {
-  if (adminClient && "auth" in adminClient) {
-    const client = adminClient as import("@supabase/supabase-js").SupabaseClient;
-    const { data } = await client.auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    });
-    if (data?.users) {
-      return data.users.filter(
-        (u) =>
-          u.app_metadata?.role === "admin" &&
-          (!u.banned_until || new Date(u.banned_until).getTime() <= Date.now())
-      ).length;
-    }
-  }
-  void db;
-  void currentUserId;
-  return 1;
+// Only return messages from the reviewed validation/security exceptions.
+function mutationError(error: { code?: string; message?: string }) {
+  const status =
+    error.code === "42501" ? 403 :
+    error.code === "22023" ? 400 :
+    error.code === "P0002" ? 404 : 500;
+  if (status === 500) console.error("Admin mutation failed:", error.code);
+  return NextResponse.json(
+    { error: status === 500 ? "Unable to complete the administrative action." :
+      error.message || "Administrative action rejected." },
+    { status }
+  );
 }
 
 export async function PATCH(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
 
-  const { db, adminClient, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      userId?: string;
-      userIds?: string[];
-      action?: "edit" | "status" | "role" | "bulk_status";
-      full_name?: string;
-      phone?: string;
-      account_status?: AccountStatus;
-      role?: AppRole;
-      reason?: string;
-    };
-
-    const reason = sanitizeText(body.reason || "", 500);
-    const targetIds = body.userIds?.length
-      ? body.userIds.filter(isValidUuid)
-      : isValidUuid(body.userId)
-        ? [body.userId]
-        : [];
-
-    if (targetIds.length === 0) {
-      return NextResponse.json(
-        { error: "Valid user ID(s) are required." },
-        { status: 400 }
-      );
-    }
-
-    if (body.action === "edit") {
-      const userId = targetIds[0];
-      const fullName = sanitizeText(body.full_name, 140);
-      const phone = sanitizeText(body.phone, 40);
-
-      if (!fullName) {
-        return NextResponse.json(
-          { error: "Full name cannot be empty." },
-          { status: 400 }
-        );
-      }
-
-      const { error } = await db
-        .from("profiles")
-        .update({ full_name: fullName, phone: phone || null })
-        .eq("id", userId);
-
-      if (error) {
-        // Fallback if phone column isn't migrated yet
-        const retry = await db
-          .from("profiles")
-          .update({ full_name: fullName })
-          .eq("id", userId);
-        if (retry.error) {
-          return NextResponse.json(
-            { error: retry.error.message },
-            { status: 400 }
-          );
-        }
-      }
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "user.edit_profile",
-        entityType: "user",
-        entityId: userId,
-        newValues: { full_name: fullName, phone: phone || null },
-        reason: reason || "Profile updated by administrator",
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: "User profile updated.",
-      });
-    }
-
-    if (body.action === "role") {
-      const userId = targetIds[0];
-      const newRole = body.role;
-      if (!newRole || !ALLOWED_ROLES.includes(newRole)) {
-        return NextResponse.json(
-          { error: "Invalid role specified." },
-          { status: 400 }
-        );
-      }
-      if (!reason) {
-        return NextResponse.json(
-          { error: "A reason is required for role changes." },
-          { status: 400 }
-        );
-      }
-      if (!adminClient) {
-        return NextResponse.json(
-          {
-            error:
-              "SUPABASE_SERVICE_ROLE_KEY must be configured on the server to securely change user roles.",
-          },
-          { status: 503 }
-        );
-      }
-
-      const { data: targetUserRes, error: fetchErr } =
-        await adminClient.auth.admin.getUserById(userId);
-      if (fetchErr || !targetUserRes?.user) {
-        return NextResponse.json({ error: "User not found." }, { status: 404 });
-      }
-
-      const previousRole =
-        targetUserRes.user.app_metadata?.role === "admin"
-          ? "admin"
-          : "client";
-
-      // Protect self and last active admin
-      if (userId === currentAdmin.id && newRole !== "admin") {
-        return NextResponse.json(
-          { error: "You cannot revoke your own administrator role." },
-          { status: 400 }
-        );
-      }
-      if (previousRole === "admin" && newRole !== "admin") {
-        const activeAdmins = await countActiveAdmins(
-          adminClient,
-          db,
-          currentAdmin.id
-        );
-        if (activeAdmins <= 1) {
-          return NextResponse.json(
-            {
-              error:
-                "Cannot demote the last active administrator account.",
-            },
-            { status: 400 }
-          );
-        }
-      }
-
-      const { error: metaErr } = await adminClient.auth.admin.updateUserById(
-        userId,
-        {
-          app_metadata: {
-            ...(targetUserRes.user.app_metadata || {}),
-            role: newRole,
-          },
-        }
-      );
-      if (metaErr) {
-        return NextResponse.json({ error: metaErr.message }, { status: 400 });
-      }
-
-      await db.from("profiles").update({ role: newRole }).eq("id", userId);
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "user.role_change",
-        entityType: "user",
-        entityId: userId,
-        previousValues: { role: previousRole },
-        newValues: { role: newRole },
-        reason,
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: `Role securely updated to ${newRole}.`,
-      });
-    }
-
-    if (body.action === "status" || body.action === "bulk_status") {
-      const nextStatus = body.account_status;
-      if (!nextStatus || !ALLOWED_STATUSES.includes(nextStatus)) {
-        return NextResponse.json(
-          { error: "Invalid account status." },
-          { status: 400 }
-        );
-      }
-
-      if (
-        (nextStatus === "suspended" ||
-          nextStatus === "blocked" ||
-          nextStatus === "soft_deleted") &&
-        !reason
-      ) {
-        return NextResponse.json(
-          { error: "A reason is required for this status change." },
-          { status: 400 }
-        );
-      }
-
-      const updated: string[] = [];
-      const skipped: string[] = [];
-
-      for (const uid of targetIds) {
-        if (uid === currentAdmin.id && nextStatus !== "active") {
-          skipped.push(uid);
-          continue;
-        }
-
-        const profileUpdate: Record<string, unknown> = {
-          account_status: nextStatus,
-          suspended_reason: nextStatus === "active" ? null : reason,
-          suspended_at:
-            nextStatus === "suspended" || nextStatus === "blocked"
-              ? new Date().toISOString()
-              : null,
-          deleted_at:
-            nextStatus === "soft_deleted" ? new Date().toISOString() : null,
-        };
-
-        const { error: pErr } = await db
-          .from("profiles")
-          .update(profileUpdate)
-          .eq("id", uid);
-
-        if (pErr && isMissingRelationOrColumnError(pErr)) {
-          return NextResponse.json(
-            {
-              error:
-                "Extended profile status columns are missing. Please run the SQL migration first.",
-            },
-            { status: 503 }
-          );
-        }
-
-        if (adminClient) {
-          await adminClient.auth.admin.updateUserById(uid, {
-            ban_duration:
-              nextStatus === "blocked" || nextStatus === "soft_deleted"
-                ? "87600h"
-                : nextStatus === "suspended"
-                  ? "720h"
-                  : "none",
-          });
-        }
-
-        updated.push(uid);
-        await logAdminAudit({
-          db,
-          admin: currentAdmin,
-          request,
-          action: `user.status.${nextStatus}`,
-          entityType: "user",
-          entityId: uid,
-          newValues: { account_status: nextStatus },
-          reason: reason || "Reactivated by administrator",
-        });
-      }
-
-      return NextResponse.json({
-        success: true,
-        updatedCount: updated.length,
-        skippedCount: skipped.length,
-        message:
-          skipped.length > 0
-            ? `Updated ${updated.length} user(s). Protected administrator account(s) were skipped.`
-            : `Updated ${updated.length} user account(s) to ${nextStatus.replace("_", " ")}.`,
-      });
-    }
-
-    return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
-  } catch (err) {
-    console.error("Admin users PATCH error:", err);
-    return NextResponse.json(
-      { error: "Failed to update user account." },
-      { status: 500 }
-    );
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+
+  // Profile edits and role changes are not part of this release.
+  if (body.action !== "status" && body.action !== "bulk_status") {
+    return NextResponse.json({ error: "Only account status changes are enabled." }, { status: 405 });
+  }
+
+  const rawIds = body.action === "bulk_status" ? body.userIds : [body.userId];
+  if (!Array.isArray(rawIds) || rawIds.length === 0 || rawIds.length > 100 ||
+      !rawIds.every(isValidUuid)) {
+    return NextResponse.json({ error: "Select 1–100 valid users." }, { status: 400 });
+  }
+  const targetIds = [...new Set<string>(rawIds)];
+  const status = body.account_status as AccountStatus;
+  if (!ALLOWED_STATUSES.includes(status)) {
+    return NextResponse.json({ error: "Invalid account status." }, { status: 400 });
+  }
+  const reason = sanitizeText(body.reason, 500) ||
+    (status === "active" ? "Reactivated by administrator" : "");
+  if (!reason) {
+    return NextResponse.json({ error: "A reason is required." }, { status: 400 });
+  }
+
+  const { data, error } = await auth.db.rpc("hexguard_admin_set_status", {
+    p_actor: auth.user.id,
+    p_ids: targetIds,
+    p_status: status,
+    p_reason: reason,
+  });
+  if (error) return mutationError(error);
+
+  return NextResponse.json({
+    success: true,
+    updatedCount: data,
+    skippedCount: 0,
+    message: status === "active"
+      ? "Selected account(s) reactivated for protected database access."
+      : "Account status updated. Protected database access is restricted.",
+  });
 }
 
 export async function DELETE(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, adminClient, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      userId?: string;
-      permanent?: boolean;
-      confirmationText?: string;
-      reason?: string;
-    };
-
-    const userId = body.userId;
-    const reason = sanitizeText(body.reason || "", 500);
-    const permanent = Boolean(body.permanent);
-
-    if (!isValidUuid(userId)) {
-      return NextResponse.json(
-        { error: "Valid user ID required." },
-        { status: 400 }
-      );
-    }
-
-    if (userId === currentAdmin.id) {
-      return NextResponse.json(
-        { error: "You cannot delete your own administrator account." },
-        { status: 400 }
-      );
-    }
-
-    if (!reason) {
-      return NextResponse.json(
-        { error: "A deletion reason is required for the audit log." },
-        { status: 400 }
-      );
-    }
-
-    // Check if target is last active admin
-    if (adminClient) {
-      const { data: targetRes } = await adminClient.auth.admin.getUserById(userId);
-      if (targetRes?.user?.app_metadata?.role === "admin") {
-        const activeAdmins = await countActiveAdmins(
-          adminClient,
-          db,
-          currentAdmin.id
-        );
-        if (activeAdmins <= 1) {
-          return NextResponse.json(
-            { error: "Cannot delete the last active administrator account." },
-            { status: 400 }
-          );
-        }
-      }
-    }
-
-    if (!permanent) {
-      // Soft deletion (preferred default)
-      const { error } = await db
-        .from("profiles")
-        .update({
-          account_status: "soft_deleted",
-          suspended_reason: reason,
-          deleted_at: new Date().toISOString(),
-        })
-        .eq("id", userId);
-
-      if (error && isMissingRelationOrColumnError(error)) {
-        return NextResponse.json(
-          {
-            error:
-              "Soft deletion requires running the SQL migration (account_status / deleted_at columns).",
-          },
-          { status: 503 }
-        );
-      }
-
-      if (adminClient) {
-        await adminClient.auth.admin.updateUserById(userId, {
-          ban_duration: "87600h",
-        });
-      }
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "user.soft_delete",
-        entityType: "user",
-        entityId: userId,
-        newValues: { account_status: "soft_deleted" },
-        reason,
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: "Account soft-deleted and access revoked. Records are preserved.",
-      });
-    }
-
-    // Restricted permanent deletion workflow
-    if (body.confirmationText !== "DELETE PERMANENTLY") {
-      return NextResponse.json(
-        {
-          error:
-            'Please type "DELETE PERMANENTLY" to confirm permanent deletion.',
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!adminClient) {
-      return NextResponse.json(
-        {
-          error:
-            "SUPABASE_SERVICE_ROLE_KEY is required for permanent Auth account deletion.",
-        },
-        { status: 503 }
-      );
-    }
-
-    // Prevent deleting if user has reports under legal hold
-    const { data: holdReports } = await db
-      .from("cyber_reports")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("legal_hold", true)
-      .limit(1);
-
-    if (holdReports && holdReports.length > 0) {
-      return NextResponse.json(
-        {
-          error:
-            "This user has evidence or reports under legal hold. Remove the legal hold before permanent deletion.",
-        },
-        { status: 409 }
-      );
-    }
-
-    const { error: delErr } = await adminClient.auth.admin.deleteUser(userId);
-    if (delErr) {
-      return NextResponse.json({ error: delErr.message }, { status: 400 });
-    }
-
-    await db.from("profiles").delete().eq("id", userId);
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "user.permanent_delete",
-      entityType: "user",
-      entityId: userId,
-      reason,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "User account permanently deleted.",
-    });
-  } catch (err) {
-    console.error("Admin users DELETE error:", err);
-    return NextResponse.json(
-      { error: "Failed to delete user account." },
-      { status: 500 }
-    );
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  // Explicitly reject hard deletion even if an older UI sends this flag.
+  if (body.permanent !== undefined && body.permanent !== false) {
+    return NextResponse.json({ error: "Permanent deletion is disabled. Choose soft deletion." }, { status: 409 });
+  }
+  if (!isValidUuid(body.userId)) {
+    return NextResponse.json({ error: "Valid user ID required." }, { status: 400 });
+  }
+  const reason = sanitizeText(body.reason, 500);
+  if (!reason) {
+    return NextResponse.json({ error: "A deletion reason is required." }, { status: 400 });
+  }
+  const { error } = await auth.db.rpc("hexguard_admin_set_status", {
+    p_actor: auth.user.id,
+    p_ids: [body.userId],
+    p_status: "soft_deleted",
+    p_reason: reason,
+  });
+  if (error) return mutationError(error);
+  return NextResponse.json({
+    success: true,
+    message: "Account soft-deleted. Protected access restricted; legal records preserved.",
+  });
 }

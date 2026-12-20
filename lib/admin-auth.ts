@@ -288,13 +288,21 @@ export async function requireAdmin(
       );
     }
 
-    if (request.method !== "GET") {
+   const method = request.method.toUpperCase();
+const path = new URL(request.url).pathname.replace(/\/+$/, "");
+
+const reviewedWrite =
+  (path === "/api/admin/users" &&
+    (method === "PATCH" || method === "DELETE")) ||
+  (path === "/api/admin/cases" && method === "PATCH") ||
+  (path === "/api/admin/notifications" && method === "POST");
+
+if (method !== "GET" && !reviewedWrite) {
   return authorizationFailure(
-    "Administrative write operations are temporarily disabled.",
+    "This administrative write operation is not enabled.",
     405
   );
 }
-
     return {
       ok: true,
       user,
