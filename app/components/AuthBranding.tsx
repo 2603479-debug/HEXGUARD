@@ -156,8 +156,8 @@ export function AuthFooter() {
           </Link>
         </div>
         <p className="text-center text-[#CBD5E1]/55">
-          © {new Date().getFullYear()} HEXGUARD · A Project by HΞX-RΛIDΞR
-        </p>
+  © 2026 HEXGUARD · A Project by HΞX-RΛIDΞR
+</p>
       </div>
     </footer>
   );
