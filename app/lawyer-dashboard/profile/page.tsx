@@ -63,7 +63,7 @@ export default function LawyerProfilePage() {
 
       const { data, error } = await supabase
         .from("lawyers")
-        .select("*")
+        .select("id, user_id, full_name, specialization, city, verification_status, created_at, bar_council, bar_registration_number, education, experience_years, introduction")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -136,18 +136,16 @@ export default function LawyerProfilePage() {
 
     setSaving(true);
 
-    const profileData = {
-      user_id: userId,
-      full_name: fullName.trim(),
-      specialization: specialization.trim(),
-      city: city.trim(),
-      bar_council: barCouncil.trim(),
-      bar_registration_number: registrationNumber.trim(),
-      education: education.trim(),
-      experience_years: years,
-      introduction: introduction.trim(),
-      verification_status: "pending",
-    };
+   const profileData = {
+  full_name: fullName.trim(),
+  specialization: specialization.trim(),
+  city: city.trim(),
+  bar_council: barCouncil.trim(),
+  bar_registration_number: registrationNumber.trim(),
+  education: education.trim(),
+  experience_years: years,
+  introduction: introduction.trim(),
+};
 
     let error;
 
@@ -162,7 +160,11 @@ export default function LawyerProfilePage() {
     } else {
       const result = await supabase
         .from("lawyers")
-        .insert(profileData);
+        .insert({
+  ...profileData,
+  user_id: userId,
+  verification_status: "pending",
+});
 
       error = result.error;
     }
@@ -175,7 +177,7 @@ export default function LawyerProfilePage() {
 
     const { data: updatedProfile, error: reloadError } = await supabase
       .from("lawyers")
-      .select("*")
+      .select("id, user_id, full_name, specialization, city, verification_status, created_at, bar_council, bar_registration_number, education, experience_years, introduction")
       .eq("user_id", userId)
       .maybeSingle();
 

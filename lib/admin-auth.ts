@@ -8,8 +8,11 @@ if (typeof window !== "undefined") {
   throw new Error("lib/admin-auth must only be imported on the server.");
 }
 
-// In-memory sliding window rate limiter (best-effort for serverless/single node;
-// pair with Upstash/edge rate limiting in multi-region production).
+// ==========================================================
+// RATE LIMITING
+// Best-effort, in-memory protection.
+// ==========================================================
+
 const rateLimitBuckets = new Map<string, number[]>();
 
 export function checkRateLimit(
@@ -18,6 +21,7 @@ export function checkRateLimit(
   windowMs = 60_000
 ): boolean {
   const now = Date.now();
+
   const bucket = (rateLimitBuckets.get(key) ?? []).filter(
     (timestamp) => now - timestamp < windowMs
   );
@@ -29,19 +33,25 @@ export function checkRateLimit(
 
   bucket.push(now);
   rateLimitBuckets.set(key, bucket);
+
   return true;
 }
 
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
+
+  if (forwarded) {
+    return forwarded.split(",")[0].trim();
+  }
+
   return request.headers.get("x-real-ip") || "unknown";
 }
 
-/**
- * Resolves the authoritative role for an authenticated user.
- * NEVER reads user_metadata.requested_role for granting admin privileges.
- */
+// ==========================================================
+// ROLE RESOLUTION
+// The supplied user must come from verified authentication.
+// ==========================================================
+
 export async function resolveUserRole(
   supabase: SupabaseClient,
   user: User
@@ -50,71 +60,94 @@ export async function resolveUserRole(
   accountStatus: string;
   fullName: string | null;
 }> {
+  const fallbackName =
+    typeof user.user_metadata?.full_name === "string"
+      ? user.user_metadata.full_name
+      : null;
+
+  const denied = {
+    role: "client" as AppRole,
+    accountStatus: "blocked",
+    fullName: fallbackName,
+  };
+
+  // Administrator accounts require trusted app metadata
+  // and a matching active database profile.
+
   if (user.app_metadata?.role === "admin") {
-    const { data: profile } = await supabase
+    const adminClient = getSupabaseAdminClient();
+
+    if (!adminClient) {
+      return denied;
+    }
+
+    const { data: profile, error } = await adminClient
       .from("profiles")
-      .select("full_name")
+      .select("role, full_name, account_status, deleted_at")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (
+      error ||
+      !profile ||
+      profile.role !== "admin" ||
+      profile.account_status !== "active" ||
+      profile.deleted_at !== null
+    ) {
+      return denied;
+    }
 
     return {
       role: "admin",
       accountStatus: "active",
-      fullName: profile?.full_name ?? user.email ?? "Administrator",
+      fullName:
+        profile.full_name ??
+        user.email ??
+        "Administrator",
     };
   }
 
-  const adminClient = getSupabaseAdminClient();
-  const reader = adminClient ?? supabase;
+  // Ordinary users are checked through their own session
+  // and existing database permissions.
 
-  const { data: profile } = await reader
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("role, full_name")
+    .select("role, full_name, account_status")
     .eq("id", user.id)
     .maybeSingle();
 
-  let accountStatus = "active";
-  try {
-    const { data: extProfile } = await reader
-      .from("profiles")
-      .select("account_status")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (extProfile && typeof extProfile.account_status === "string") {
-      accountStatus = extProfile.account_status;
-    }
-  } catch {
-    // Extended column may not exist before migration is applied.
+  if (error || !profile) {
+    return denied;
   }
 
-  // Also check if user has a lawyer row if profile.role is unset
+  const accountStatus =
+    typeof profile.account_status === "string"
+      ? profile.account_status
+      : "blocked";
+
+  // Never grant administrator access based solely on a
+  // public profile role.
+
+  if (profile.role === "admin") {
+    return denied;
+  }
+
   let effectiveRole: AppRole = "client";
-  if (profile?.role === "lawyer") {
+
+  if (profile.role === "lawyer") {
     effectiveRole = "lawyer";
-  } else if (profile?.role === "admin") {
-    // Strictly require app_metadata.role === "admin" for actual admin access.
-    effectiveRole = "client";
-  } else if (!profile?.role) {
-    const { data: lawyerRow } = await reader
-      .from("lawyers")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (lawyerRow) {
-      effectiveRole = "lawyer";
-    }
   }
 
   return {
     role: effectiveRole,
     accountStatus,
-    fullName:
-      profile?.full_name ??
-      (typeof user.user_metadata?.full_name === "string"
-        ? user.user_metadata.full_name
-        : null),
+    fullName: profile.full_name ?? fallbackName,
   };
 }
+
+// ==========================================================
+// ADMIN AUTHORIZATION TYPES
+// ==========================================================
 
 export type AdminAuthSuccess = {
   ok: true;
@@ -129,70 +162,159 @@ export type AdminAuthFailure = {
   response: NextResponse;
 };
 
-/**
- * Enforces strict server-side administrator authorization on every privileged API route.
- */
+function authorizationFailure(
+  message: string,
+  status: number
+): AdminAuthFailure {
+  return {
+    ok: false,
+    response: NextResponse.json(
+      { error: message },
+      { status }
+    ),
+  };
+}
+
+// ==========================================================
+// SECURE ADMINISTRATOR AUTHORIZATION
+// ==========================================================
+
 export async function requireAdmin(
   request: Request,
   options?: { rateLimitMax?: number }
 ): Promise<AdminAuthSuccess | AdminAuthFailure> {
   const ip = getClientIp(request);
-  if (!checkRateLimit(`admin:${ip}`, options?.rateLimitMax ?? 90, 60_000)) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Too many requests. Please slow down and try again." },
-        { status: 429 }
-      ),
-    };
+
+  if (
+    !checkRateLimit(
+      `admin:${ip}`,
+      options?.rateLimitMax ?? 90,
+      60_000
+    )
+  ) {
+    return authorizationFailure(
+      "Too many requests. Please slow down and try again.",
+      429
+    );
   }
 
   try {
     const supabase = await createServerSupabaseClient();
+
+    // Verify the current authentication session.
+
     const {
       data: { user },
       error,
     } = await supabase.auth.getUser();
 
     if (error || !user) {
-      return {
-        ok: false,
-        response: NextResponse.json(
-          { error: "Authentication required." },
-          { status: 401 }
-        ),
-      };
+      return authorizationFailure(
+        "Authentication required.",
+        401
+      );
     }
+
+    // Require trusted Supabase administrator metadata.
 
     if (user.app_metadata?.role !== "admin") {
-      return {
-        ok: false,
-        response: NextResponse.json(
-          { error: "Forbidden: administrator privileges required." },
-          { status: 403 }
-        ),
-      };
+      return authorizationFailure(
+        "Forbidden: administrator privileges required.",
+        403
+      );
     }
 
+    // Require the configured server-side admin client.
+
     const adminClient = getSupabaseAdminClient();
+
+    if (!adminClient) {
+      return authorizationFailure(
+        "Administration service is not configured.",
+        503
+      );
+    }
+
+    // Verify the administrator's database profile.
+
+    const {
+      data: profile,
+      error: profileError,
+    } = await adminClient
+      .from("profiles")
+      .select("role, account_status, deleted_at")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error(
+        "Administrator profile verification failed:",
+        profileError.code
+      );
+
+      return authorizationFailure(
+        "Authorization service unavailable.",
+        503
+      );
+    }
+
+    // Reject missing, inactive or deleted administrator
+    // accounts.
+
+    if (
+      !profile ||
+      profile.role !== "admin" ||
+      profile.account_status !== "active" ||
+      profile.deleted_at !== null
+    ) {
+      return authorizationFailure(
+        "Administrator account is not authorized.",
+        403
+      );
+    }
+
+    // Apply additional per-account rate limiting.
+
+    if (
+      !checkRateLimit(
+        `admin-user:${user.id}`,
+        options?.rateLimitMax ?? 90,
+        60_000
+      )
+    ) {
+      return authorizationFailure(
+        "Too many requests. Please try again later.",
+        429
+      );
+    }
+
+    if (request.method === "DELETE") {
+      return authorizationFailure(
+        "Permanent deletion is disabled. Use archival instead.",
+        405
+      );
+    }
+
     return {
       ok: true,
       user,
       supabase,
       adminClient,
-      db: adminClient ?? supabase,
+      db: adminClient,
     };
   } catch (err) {
-    console.error("Admin auth check failed:", err);
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Authorization service unavailable." },
-        { status: 500 }
-      ),
-    };
+    console.error("Admin authorization check failed:", err);
+
+    return authorizationFailure(
+      "Authorization service unavailable.",
+      500
+    );
   }
 }
+
+// ==========================================================
+// ADMINISTRATOR AUDIT LOGGING
+// ==========================================================
 
 export async function logAdminAudit(params: {
   db: SupabaseClient;
@@ -205,8 +327,9 @@ export async function logAdminAudit(params: {
   newValues?: Record<string, unknown> | null;
   reason?: string | null;
 }): Promise<void> {
-  try {
-    await params.db.from("admin_audit_logs").insert({
+  const { error } = await params.db
+    .from("admin_audit_logs")
+    .insert({
       admin_id: params.admin.id,
       admin_email: params.admin.email ?? null,
       action: params.action,
@@ -215,13 +338,28 @@ export async function logAdminAudit(params: {
       previous_values: params.previousValues ?? null,
       new_values: params.newValues ?? null,
       reason: params.reason ?? null,
-      ip_address: params.request ? getClientIp(params.request) : null,
-      user_agent: params.request?.headers.get("user-agent") ?? null,
+      ip_address: params.request
+        ? getClientIp(params.request)
+        : null,
+      user_agent:
+        params.request?.headers.get("user-agent") ?? null,
     });
-  } catch {
-    // Non-blocking if migration hasn't created admin_audit_logs yet.
+
+  if (error) {
+    console.error(
+      "Administrator audit logging failed:",
+      error.code
+    );
+
+    throw new Error(
+      "Unable to record administrator audit activity."
+    );
   }
 }
+
+// ==========================================================
+// CASE ACTIVITY LOGGING
+// ==========================================================
 
 export async function logCaseActivity(params: {
   db: SupabaseClient;
@@ -234,8 +372,9 @@ export async function logCaseActivity(params: {
   newValue?: Record<string, unknown> | null;
   note?: string | null;
 }): Promise<void> {
-  try {
-    await params.db.from("case_activity_logs").insert({
+  const { error } = await params.db
+    .from("case_activity_logs")
+    .insert({
       case_id: params.caseId ?? null,
       report_id: params.reportId ?? null,
       actor_id: params.actorId,
@@ -245,17 +384,40 @@ export async function logCaseActivity(params: {
       new_value: params.newValue ?? null,
       note: params.note ?? null,
     });
-  } catch {
-    // Non-blocking if migration hasn't been executed yet.
+
+  if (error) {
+    console.error(
+      "Case activity logging failed:",
+      error.code
+    );
+
+    throw new Error(
+      "Unable to record case activity."
+    );
   }
 }
 
-export function sanitizeText(value: unknown, maxLength = 4000): string {
-  if (typeof value !== "string") return "";
-  return value.replace(/\0/g, "").trim().slice(0, maxLength);
+// ==========================================================
+// INPUT VALIDATION UTILITIES
+// ==========================================================
+
+export function sanitizeText(
+  value: unknown,
+  maxLength = 4000
+): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value
+    .replace(/\0/g, "")
+    .trim()
+    .slice(0, maxLength);
 }
 
-export function isValidUuid(value: unknown): value is string {
+export function isValidUuid(
+  value: unknown
+): value is string {
   return (
     typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -264,11 +426,18 @@ export function isValidUuid(value: unknown): value is string {
   );
 }
 
+// ==========================================================
+// DATABASE ERROR DETECTION
+// ==========================================================
+
 export function isMissingRelationOrColumnError(error: {
   code?: string;
   message?: string;
 } | null): boolean {
-  if (!error) return false;
+  if (!error) {
+    return false;
+  }
+
   return (
     error.code === "42P01" ||
     error.code === "42703" ||
