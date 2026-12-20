@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   Search,
   Scale,
@@ -195,17 +196,28 @@ export default function CyberLawsPage() {
 
       {/* Background Glow Effects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-0 h-96 w-96 rounded-full bg-[#8055A8]/20 blur-[120px]" />
-        <div className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-[#B99AD9]/10 blur-[130px]" />
-        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#3B2057]/30 blur-[120px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-[#8055A8]/24 blur-[130px]" />
+        <div className="hg-float-slow absolute -right-40 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#D8B4FE]/14 blur-[135px]" />
+        <div className="hg-float-fast absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#3B2057]/35 blur-[120px]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl">
 
+        <div className="mb-8">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(185, 154, 217, 0.35)"
+            bgColor="rgba(128, 85, 168, 0.16)"
+            textColor="#E9D5FF"
+          />
+        </div>
+
         {/* Header */}
-        <div className="mb-12">
+        <div className="hg-fade-up mb-12">
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-xl border border-[#B99AD9]/30 bg-[#8055A8]/15 p-3 shadow-lg shadow-[#8055A8]/10 backdrop-blur-xl">
+            <div className="hg-icon-bob rounded-xl border border-[#B99AD9]/35 bg-[#8055A8]/20 p-3 shadow-lg shadow-[#8055A8]/15 backdrop-blur-xl">
               <Scale className="h-7 w-7 text-[#DCC5F5]" />
             </div>
 
@@ -216,7 +228,7 @@ export default function CyberLawsPage() {
 
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
             Cyber Law{" "}
-            <span className="bg-gradient-to-r from-[#E6D6F5] via-[#B99AD9] to-[#8055A8] bg-clip-text text-transparent">
+            <span className="hg-gradient-text bg-gradient-to-r from-[#F3E8FF] via-[#B99AD9] to-[#8055A8] bg-clip-text text-transparent">
               Library
             </span>
           </h1>
@@ -227,7 +239,7 @@ export default function CyberLawsPage() {
             or topic.
           </p>
 
-          <div className="mt-7 h-px w-full bg-gradient-to-r from-[#B99AD9]/50 via-[#8055A8]/20 to-transparent" />
+          <div className="mt-7 h-px w-full bg-gradient-to-r from-[#B99AD9]/60 via-[#8055A8]/25 to-transparent" />
         </div>
 
         {/* Search */}

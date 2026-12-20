@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ShieldCheck,
   MessageCircle,
@@ -492,7 +493,7 @@ export default function LegalAssistantPage() {
   const isUrdu = language === "urdu";
 
   const selectClass =
-    "w-full rounded-xl border border-[#3B0F6A] bg-[#040206] px-4 py-3 text-white outline-none focus:border-[#64E9F5]";
+    "w-full rounded-xl border border-[#14532D] bg-[#07110E] px-4 py-3 text-white outline-none focus:border-[#EAB308]";
 
   function updateAnswer(field: keyof Answers, value: string) {
     setAnswers((previous) => ({
@@ -532,27 +533,34 @@ export default function LegalAssistantPage() {
   return (
     <main
       dir={isUrdu ? "rtl" : "ltr"}
-      className="min-h-screen bg-[#040206] px-5 py-12 text-white"
+      className="relative min-h-screen overflow-hidden bg-[#07110E] px-5 py-12 text-white"
     >
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link
+      {/* Imperial Pine & Champagne Gold Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#EAB308]/14 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#34D399]/16 blur-[145px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-3xl">
+        <div className="hg-fade-down mb-8 flex flex-wrap items-center justify-between gap-4">
+          <BackToDashboard
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-sm text-[#64E9F5] hover:underline"
-          >
-            <ArrowLeft size={17} />
-            {m.back}
-          </Link>
+            label={m.back}
+            borderColor="rgba(234, 179, 8, 0.35)"
+            bgColor="rgba(234, 179, 8, 0.1)"
+            textColor="#FDE047"
+          />
 
           <div className="flex items-center gap-2">
-            <Languages size={19} className="text-[#64E9F5]" />
+            <Languages size={19} className="text-[#EAB308]" />
             <select
               aria-label="Select language"
               value={language}
               onChange={(e) =>
                 setLanguage(e.target.value as Language)
               }
-              className="rounded-xl border border-[#3B0F6A] bg-[#040206] px-3 py-2 text-sm text-white outline-none focus:border-[#64E9F5]"
+              className="rounded-xl border border-[#EAB308]/30 bg-[#0F241D] px-3 py-2 text-sm text-white outline-none transition focus:border-[#EAB308]"
             >
               <option value="english">English</option>
               <option value="urdu">اردو</option>
@@ -561,24 +569,24 @@ export default function LegalAssistantPage() {
           </div>
         </div>
 
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#64E9F5]/30 bg-[#3B0F6A]/40">
-            <ShieldCheck size={34} className="text-[#64E9F5]" />
+        <div className="hg-fade-up mb-8 text-center">
+          <div className="hg-icon-bob mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-2xl border border-[#EAB308]/35 bg-[#EAB308]/15 shadow-lg shadow-[#EAB308]/15">
+            <ShieldCheck size={36} className="text-[#EAB308]" />
           </div>
 
-          <h1 className="text-4xl font-bold">
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#FEF9C3] via-[#EAB308] to-[#34D399] bg-clip-text text-4xl font-extrabold text-transparent">
             {m.title}
           </h1>
 
-          <p className="mt-3 text-gray-400">
+          <p className="mt-3 text-emerald-100/70">
             {m.subtitle}
           </p>
         </div>
 
         {!guidance ? (
-          <section className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6 shadow-xl shadow-[#3B0F6A]/20 md:p-8">
+          <section className="hg-fade-up hg-delay-2 hg-card rounded-2xl border border-[#EAB308]/25 bg-[#0F241D]/80 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl md:p-8">
             <div className="mb-6 flex items-center gap-3">
-              <MessageCircle className="text-[#64E9F5]" size={25} />
+              <MessageCircle className="text-[#EAB308]" size={25} />
               <h2 className="text-xl font-semibold">
                 {m.questionsTitle}
               </h2>
@@ -660,7 +668,7 @@ export default function LegalAssistantPage() {
 
             <button
               onClick={getAdvice}
-              className="mt-7 w-full rounded-xl bg-[#64E9F5] px-5 py-4 font-bold text-[#040206] transition hover:bg-white"
+              className="mt-7 w-full rounded-xl bg-[#EAB308] px-5 py-4 font-bold text-[#07110E] transition hover:bg-white"
             >
               {m.getGuidance}
             </button>
@@ -670,9 +678,9 @@ export default function LegalAssistantPage() {
             </p>
           </section>
         ) : (
-          <section className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6 md:p-8">
+          <section className="rounded-2xl border border-[#14532D] bg-white/[0.04] p-6 md:p-8">
             <div className="mb-6 flex items-center gap-3">
-              <ShieldCheck size={28} className="text-[#64E9F5]" />
+              <ShieldCheck size={28} className="text-[#EAB308]" />
               <h2 className="text-2xl font-bold">
                 {guidance.title}
               </h2>
@@ -694,7 +702,7 @@ export default function LegalAssistantPage() {
               </div>
             )}
 
-            <h3 className="mb-4 font-semibold text-[#64E9F5]">
+            <h3 className="mb-4 font-semibold text-[#EAB308]">
               {m.actionsTitle}
             </h3>
 
@@ -702,9 +710,9 @@ export default function LegalAssistantPage() {
               {guidance.actions.map((action, index) => (
                 <li
                   key={index}
-                  className="flex gap-3 rounded-xl border border-white/10 bg-[#3B0F6A]/20 p-4"
+                  className="flex gap-3 rounded-xl border border-white/10 bg-[#14532D]/20 p-4"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#64E9F5]/15 text-sm font-bold text-[#64E9F5]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAB308]/15 text-sm font-bold text-[#EAB308]">
                     {index + 1}
                   </span>
                   <span className="text-sm leading-6 text-gray-200">
@@ -714,8 +722,8 @@ export default function LegalAssistantPage() {
               ))}
             </ol>
 
-            <div className="mt-7 rounded-xl border border-[#64E9F5]/30 bg-[#64E9F5]/5 p-5">
-              <h3 className="mb-3 font-semibold text-[#64E9F5]">
+            <div className="mt-7 rounded-xl border border-[#EAB308]/30 bg-[#EAB308]/5 p-5">
+              <h3 className="mb-3 font-semibold text-[#EAB308]">
                 {m.officialTitle}
               </h3>
 
@@ -726,7 +734,7 @@ export default function LegalAssistantPage() {
                     href="https://complaint.nccia.gov.pk/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#64E9F5] underline"
+                    className="text-[#EAB308] underline"
                   >
                     {m.ncciaPortal}
                   </a>
@@ -736,7 +744,7 @@ export default function LegalAssistantPage() {
                     href="https://web.citizenportal.gov.pk/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#64E9F5] underline"
+                    className="text-[#EAB308] underline"
                   >
                     {m.citizenPortal}
                   </a>
@@ -746,7 +754,7 @@ export default function LegalAssistantPage() {
 
             <button
               onClick={resetAssistant}
-              className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-[#64E9F5]/40 bg-[#3B0F6A]/30 px-5 py-4 font-semibold text-[#64E9F5] hover:bg-[#3B0F6A]/60"
+              className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-[#EAB308]/40 bg-[#14532D]/30 px-5 py-4 font-semibold text-[#EAB308] hover:bg-[#14532D]/60"
             >
               <RotateCcw size={18} />
               {m.startAgain}

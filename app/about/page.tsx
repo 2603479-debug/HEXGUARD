@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ShieldCheck,
   Target,
@@ -62,66 +63,77 @@ const technologies = [
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#040206] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#12060E] text-white">
 
-      {/* Background Effects */}
+      {/* Cosmic Wine & Sunset Gold Background Effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-[#3B0F6A]/30 blur-[130px]" />
-        <div className="absolute top-[45%] -right-40 h-96 w-96 rounded-full bg-[#64E9F5]/10 blur-[130px]" />
-        <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#3B0F6A]/20 blur-[120px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -top-40 left-1/4 h-[28rem] w-[28rem] rounded-full bg-[#FB923C]/18 blur-[140px]" />
+        <div className="hg-float-slow absolute top-[45%] -right-40 h-[28rem] w-[28rem] rounded-full bg-[#F43F5E]/16 blur-[140px]" />
+        <div className="hg-float-fast absolute bottom-0 left-0 h-80 w-80 rounded-full bg-[#9D174D]/22 blur-[125px]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12">
 
         {/* Navigation */}
-        <div className="mb-12 flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm text-gray-400 transition hover:text-[#64E9F5]"
-          >
-            <ArrowLeft size={17} />
-            Back to Home
-          </Link>
+        <div className="hg-fade-down mb-12 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <BackToDashboard
+              href="/dashboard"
+              label="Back to Dashboard"
+              borderColor="rgba(251, 146, 60, 0.35)"
+              bgColor="rgba(251, 146, 60, 0.12)"
+              textColor="#FDBA74"
+            />
+            <BackToDashboard
+              href="/"
+              label="Back to Home"
+              borderColor="rgba(244, 63, 94, 0.3)"
+              bgColor="rgba(244, 63, 94, 0.08)"
+              textColor="#FDA4AF"
+              showDashboardIcon={false}
+            />
+          </div>
 
           <div className="flex items-center gap-2">
-            <ShieldCheck className="text-[#64E9F5]" size={25} />
+            <ShieldCheck className="text-[#FB923C]" size={25} />
             <span className="font-bold tracking-wider">
-              HEX<span className="text-[#64E9F5]">-GUARD</span>
+              HEX<span className="text-[#FB923C]">-GUARD</span>
             </span>
           </div>
         </div>
 
         {/* Hero Section */}
-        <section className="py-16 text-center sm:py-24">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-5 py-2 text-sm text-[#64E9F5]">
+        <section className="hg-fade-up py-16 text-center sm:py-24">
+          <div className="hg-icon-bob mb-6 inline-flex items-center gap-2 rounded-full border border-[#FB923C]/35 bg-[#FB923C]/12 px-5 py-2 text-sm text-[#FDBA74]">
             <ShieldCheck size={16} />
             A Project by HΞX-RΛIDΞR
           </div>
 
           <h1 className="text-5xl font-black tracking-tight sm:text-7xl">
             ABOUT{" "}
-            <span className="bg-gradient-to-r from-[#64E9F5] to-[#A77BFF] bg-clip-text text-transparent">
+            <span className="hg-gradient-text bg-gradient-to-r from-[#FB923C] via-[#F43F5E] to-[#FBBF24] bg-clip-text text-transparent">
               HEX-GUARD
             </span>
           </h1>
 
-          <p className="mt-6 text-2xl font-bold tracking-wider text-[#64E9F5] sm:text-3xl">
+          <p className="mt-6 text-2xl font-bold tracking-wider text-[#FB923C] sm:text-3xl">
             HΞX-RΛIDΞR
           </p>
 
-          <p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-gray-400">
+          <p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-orange-100/70">
             Empowering people with cybersecurity awareness, digital
             safety tools and accessible cyber law information.
           </p>
 
-          <div className="mx-auto mt-10 h-1 w-28 rounded-full bg-gradient-to-r from-[#3B0F6A] to-[#64E9F5]" />
+          <div className="mx-auto mt-10 h-1 w-28 rounded-full bg-gradient-to-r from-[#F43F5E] via-[#FB923C] to-[#FBBF24]" />
         </section>
 
         {/* Who We Are and Vision */}
         <section className="grid gap-8 lg:grid-cols-2">
 
           <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur-xl sm:p-10">
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B0F6A]/40 text-[#64E9F5]">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#881337]/40 text-[#FB923C]">
               <Target size={28} />
             </div>
 
@@ -140,8 +152,8 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-[#64E9F5]/20 bg-gradient-to-br from-[#3B0F6A]/30 to-[#040206]/80 p-8 backdrop-blur-xl sm:p-10">
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#64E9F5]/10 text-[#64E9F5]">
+          <div className="rounded-3xl border border-[#FB923C]/20 bg-gradient-to-br from-[#881337]/30 to-[#12060E]/80 p-8 backdrop-blur-xl sm:p-10">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FB923C]/10 text-[#FB923C]">
               <Eye size={28} />
             </div>
 
@@ -163,7 +175,7 @@ export default function AboutPage() {
         {/* Mission */}
         <section className="my-20 text-center">
           <h2 className="text-3xl font-bold sm:text-4xl">
-            Our <span className="text-[#64E9F5]">Mission</span>
+            Our <span className="text-[#FB923C]">Mission</span>
           </h2>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-gray-400">
@@ -176,7 +188,7 @@ export default function AboutPage() {
         {/* Platform Features */}
         <section className="my-20">
           <div className="mb-10 text-center">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#64E9F5]">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#FB923C]">
               What We Offer
             </p>
 
@@ -192,9 +204,9 @@ export default function AboutPage() {
               return (
                 <div
                   key={feature.title}
-                  className="group rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-2 hover:border-[#64E9F5]/40 hover:bg-[#3B0F6A]/20"
+                  className="group rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-2 hover:border-[#FB923C]/40 hover:bg-[#881337]/20"
                 >
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#3B0F6A]/40 text-[#64E9F5]">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#881337]/40 text-[#FB923C]">
                     <Icon size={24} />
                   </div>
 
@@ -212,7 +224,7 @@ export default function AboutPage() {
         {/* Our Team */}
         <section className="my-24">
           <div className="mb-12 text-center">
-            <div className="mb-4 inline-flex items-center gap-2 text-[#64E9F5]">
+            <div className="mb-4 inline-flex items-center gap-2 text-[#FB923C]">
               <Users size={20} />
               <span className="text-sm font-semibold uppercase tracking-[0.25em]">
                 The People Behind HEX-GUARD
@@ -220,10 +232,10 @@ export default function AboutPage() {
             </div>
 
             <h2 className="text-3xl font-bold sm:text-5xl">
-              Meet Our <span className="text-[#64E9F5]">Team</span>
+              Meet Our <span className="text-[#FB923C]">Team</span>
             </h2>
 
-            <p className="mt-5 text-lg font-bold tracking-wider text-[#64E9F5]">
+            <p className="mt-5 text-lg font-bold tracking-wider text-[#FB923C]">
               HΞX-RΛIDΞR
             </p>
           </div>
@@ -232,13 +244,13 @@ export default function AboutPage() {
             {team.map((member) => (
               <div
                 key={member.name}
-                className="rounded-3xl border border-[#64E9F5]/30 bg-white/[0.04] p-8 text-center shadow-2xl shadow-[#3B0F6A]/20 backdrop-blur-xl transition duration-300 hover:-translate-y-2"
+                className="rounded-3xl border border-[#FB923C]/30 bg-white/[0.04] p-8 text-center shadow-2xl shadow-[#881337]/20 backdrop-blur-xl transition duration-300 hover:-translate-y-2"
               >
-                <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#64E9F5]/50 bg-gradient-to-br from-[#3B0F6A] to-[#040206] text-3xl font-black text-[#64E9F5]">
+                <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#FB923C]/50 bg-gradient-to-br from-[#881337] to-[#12060E] text-3xl font-black text-[#FB923C]">
                   {member.initials}
                 </div>
 
-                <div className="mb-3 flex items-center justify-center gap-2 text-[#64E9F5]">
+                <div className="mb-3 flex items-center justify-center gap-2 text-[#FB923C]">
                   <Crown size={18} />
                   <span className="text-xs font-bold uppercase tracking-widest">
                     Founder & Creator
@@ -247,7 +259,7 @@ export default function AboutPage() {
 
                 <h3 className="text-2xl font-bold">{member.name}</h3>
 
-                <p className="mt-2 text-sm font-semibold text-[#64E9F5]">
+                <p className="mt-2 text-sm font-semibold text-[#FB923C]">
                   {member.role}
                 </p>
 
@@ -260,13 +272,13 @@ export default function AboutPage() {
         </section>
 
         {/* Technologies */}
-        <section className="my-20 rounded-3xl border border-[#64E9F5]/20 bg-gradient-to-br from-[#3B0F6A]/20 to-white/[0.02] p-8 text-center sm:p-12">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#64E9F5]/10 text-[#64E9F5]">
+        <section className="my-20 rounded-3xl border border-[#FB923C]/20 bg-gradient-to-br from-[#881337]/20 to-white/[0.02] p-8 text-center sm:p-12">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FB923C]/10 text-[#FB923C]">
             <Code2 size={28} />
           </div>
 
           <h2 className="text-3xl font-bold">
-            Technologies <span className="text-[#64E9F5]">We Use</span>
+            Technologies <span className="text-[#FB923C]">We Use</span>
           </h2>
 
           <p className="mx-auto mt-4 max-w-xl text-gray-400">
@@ -278,7 +290,7 @@ export default function AboutPage() {
             {technologies.map((tech) => (
               <span
                 key={tech}
-                className="rounded-full border border-[#64E9F5]/20 bg-black/30 px-5 py-3 text-sm font-medium text-gray-200 transition hover:border-[#64E9F5]/60 hover:text-[#64E9F5]"
+                className="rounded-full border border-[#FB923C]/20 bg-black/30 px-5 py-3 text-sm font-medium text-gray-200 transition hover:border-[#FB923C]/60 hover:text-[#FB923C]"
               >
                 {tech}
               </span>
@@ -288,18 +300,18 @@ export default function AboutPage() {
 
         {/* Contact Us */}
         <section id="contact" className="my-20">
-          <div className="rounded-3xl border border-[#64E9F5]/20 bg-gradient-to-br from-[#3B0F6A]/30 to-[#040206]/90 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
+          <div className="rounded-3xl border border-[#FB923C]/20 bg-gradient-to-br from-[#881337]/30 to-[#12060E]/90 p-8 text-center shadow-2xl backdrop-blur-xl sm:p-12">
 
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#64E9F5]/10 text-[#64E9F5]">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FB923C]/10 text-[#FB923C]">
               <Mail size={28} />
             </div>
 
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#64E9F5]">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-[#FB923C]">
               Get In Touch
             </p>
 
             <h2 className="text-3xl font-bold sm:text-4xl">
-              Contact <span className="text-[#64E9F5]">Us</span>
+              Contact <span className="text-[#FB923C]">Us</span>
             </h2>
 
             <p className="mx-auto mt-5 max-w-xl leading-7 text-gray-400">
@@ -314,9 +326,9 @@ export default function AboutPage() {
                 href="https://www.instagram.com/hex_raiders/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#64E9F5]/50 hover:bg-[#3B0F6A]/40"
+                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#FB923C]/50 hover:bg-[#881337]/40"
               >
-                <span className="text-2xl font-bold text-[#64E9F5]">@</span>
+                <span className="text-2xl font-bold text-[#FB923C]">@</span>
                 <span>Instagram</span>
               </a>
 
@@ -325,9 +337,9 @@ export default function AboutPage() {
                 href="https://www.linkedin.com/in/hadi-shabbir-7723b8284"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#64E9F5]/50 hover:bg-[#3B0F6A]/40"
+                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#FB923C]/50 hover:bg-[#881337]/40"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded bg-[#64E9F5] text-sm font-bold text-black">
+                <span className="flex h-6 w-6 items-center justify-center rounded bg-[#FB923C] text-sm font-bold text-black">
                   in
                 </span>
                 <span>LinkedIn</span>
@@ -336,9 +348,9 @@ export default function AboutPage() {
               {/* Email */}
               <a
                 href="mailto:hadishabbir1914@gmail.com"
-                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#64E9F5]/50 hover:bg-[#3B0F6A]/40"
+                className="flex w-full max-w-xs items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-6 py-4 transition hover:border-[#FB923C]/50 hover:bg-[#881337]/40"
               >
-                <Mail size={22} className="text-[#64E9F5]" />
+                <Mail size={22} className="text-[#FB923C]" />
                 <span>Email Us</span>
               </a>
 
@@ -356,7 +368,7 @@ export default function AboutPage() {
 
         {/* Disclaimer */}
         <section className="mb-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
-          <h3 className="mb-3 font-bold text-[#64E9F5]">
+          <h3 className="mb-3 font-bold text-[#FB923C]">
             Important Notice
           </h3>
 
@@ -389,7 +401,7 @@ export default function AboutPage() {
 
             <Link
               href="/"
-              className="text-sm text-gray-400 transition hover:text-[#64E9F5]"
+              className="text-sm text-gray-400 transition hover:text-[#FB923C]"
             >
               Return to Home
             </Link>

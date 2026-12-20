@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { ShieldAlert, ShieldCheck, Search, RotateCcw } from "lucide-react";
+import BackToDashboard from "../components/BackToDashboard";
 
 export default function MessageDetector() {
   const [message, setMessage] = useState("");
@@ -79,27 +80,41 @@ export default function MessageDetector() {
     !warnings[0].startsWith("No common");
 
   return (
-    <main className="min-h-screen bg-[#102C26] px-5 py-12 text-[#F1E8D5]">
-      <div className="mx-auto max-w-3xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#0B0818] px-5 py-12 text-[#FFF1F2]">
+      {/* Twilight Indigo & Coral Pink Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-35" />
+        <div className="hg-float absolute -left-32 top-0 h-[26rem] w-[26rem] rounded-full bg-[#FB7185]/18 blur-[140px]" />
+        <div className="hg-float-slow absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#818CF8]/20 blur-[145px]" />
+      </div>
+      <div className="hg-scanline" />
 
-        <a href="/dashboard" className="text-sm text-[#A78BFA] hover:underline">
-          ← Back to Dashboard
-        </a>
+      <div className="relative z-10 mx-auto max-w-3xl">
 
-        <div className="mt-10 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#A78BFA]/15">
-            <ShieldAlert size={34} className="text-[#A78BFA]" />
+        <BackToDashboard
+          href="/dashboard"
+          label="Back to Dashboard"
+          borderColor="rgba(251, 113, 133, 0.35)"
+          bgColor="rgba(251, 113, 133, 0.1)"
+          textColor="#FDA4AF"
+        />
+
+        <div className="hg-fade-up mt-10 text-center">
+          <div className="hg-icon-bob mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-2xl border border-[#FB7185]/35 bg-[#FB7185]/15 shadow-lg shadow-[#FB7185]/20">
+            <ShieldAlert size={36} className="text-[#FB7185]" />
           </div>
 
-          <h1 className="text-4xl font-bold">Message Scam Detector</h1>
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#FFE4E6] via-[#FB7185] to-[#818CF8] bg-clip-text text-4xl font-extrabold text-transparent">
+            Message Scam Detector
+          </h1>
 
-          <p className="mt-3 text-[#F1E8D5]/65">
+          <p className="mt-3 text-[#FFF1F2]/70">
             Analyze suspicious SMS, WhatsApp messages, and emails.
           </p>
         </div>
 
-        <section className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-7 shadow-xl">
-          <label className="mb-3 block text-sm font-semibold">
+        <section className="hg-fade-up hg-delay-2 hg-card mt-10 rounded-3xl border border-[#FB7185]/25 bg-[#16102E]/80 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl hover:border-[#818CF8]/50">
+          <label className="mb-3 block text-sm font-semibold text-[#FECDD3]">
             Paste your message here
           </label>
 
@@ -108,24 +123,24 @@ export default function MessageDetector() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Paste a suspicious message..."
             rows={7}
-            className="w-full resize-y rounded-xl border border-white/15 bg-black/20 px-4 py-4 text-white outline-none focus:border-[#A78BFA]"
+            className="w-full resize-y rounded-xl border border-[#818CF8]/25 bg-black/35 px-4 py-4 text-white outline-none transition duration-300 focus:border-[#FB7185] focus:ring-2 focus:ring-[#FB7185]/25"
           />
 
           <button
             onClick={analyzeMessage}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-5 py-4 font-bold text-[#102C26] transition hover:opacity-90"
+            className="hg-btn hg-btn-shimmer mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FB7185] to-[#818CF8] px-5 py-4 font-bold text-[#0B0818] shadow-lg shadow-[#FB7185]/25"
           >
             <Search size={20} />
             Analyze Message
           </button>
 
           {checked && (
-            <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-5">
+            <div className="hg-scale-in mt-7 rounded-2xl border border-[#818CF8]/25 bg-black/35 p-5">
               <div className="mb-4 flex items-center gap-3">
                 {suspicious ? (
-                  <ShieldAlert className="text-red-400" size={26} />
+                  <ShieldAlert className="text-[#FB7185]" size={26} />
                 ) : (
-                  <ShieldCheck className="text-green-400" size={26} />
+                  <ShieldCheck className="text-emerald-400" size={26} />
                 )}
 
                 <h2 className="text-xl font-bold">
@@ -133,13 +148,13 @@ export default function MessageDetector() {
                 </h2>
               </div>
 
-              <ul className="list-disc space-y-3 pl-5 text-sm text-[#F1E8D5]/80">
+              <ul className="list-disc space-y-3 pl-5 text-sm text-[#FFF1F2]/85">
                 {warnings.map((warning, index) => (
                   <li key={index}>{warning}</li>
                 ))}
               </ul>
 
-              <p className="mt-5 text-xs leading-5 text-[#F1E8D5]/50">
+              <p className="mt-5 text-xs leading-5 text-[#FFF1F2]/55">
                 Important: This tool uses simple keyword and pattern checks.
                 It cannot confirm whether a message is genuine or fraudulent.
                 Never share your password, OTP, PIN, or banking details.
@@ -148,7 +163,7 @@ export default function MessageDetector() {
 
               <button
                 onClick={resetDetector}
-                className="mt-5 flex items-center gap-2 text-sm text-[#A78BFA] hover:underline"
+                className="hg-btn mt-5 inline-flex items-center gap-2 rounded-lg border border-[#FB7185]/30 bg-[#FB7185]/10 px-4 py-2 text-sm font-medium text-[#FDA4AF] hover:bg-[#FB7185]/20"
               >
                 <RotateCcw size={16} />
                 Analyze another message

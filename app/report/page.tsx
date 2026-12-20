@@ -4,6 +4,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
+import BackToDashboard from "../components/BackToDashboard";
 
 export default function ReportPage() {
   const [category, setCategory] = useState("Online Scam / Financial Fraud");
@@ -128,39 +129,60 @@ export default function ReportPage() {
   }
 
   const inputClass =
-    "mt-2 w-full rounded-xl border border-white/10 bg-[#040206]/80 px-4 py-3 text-white outline-none transition focus:border-[#64E9F5]";
+    "mt-2 w-full rounded-xl border border-[#EF4444]/20 bg-[#0D0507]/85 px-4 py-3 text-white outline-none transition duration-300 focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20";
 
   return (
-    <main className="min-h-screen bg-[#040206] px-5 py-10 text-white">
-      <div className="mx-auto max-w-4xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#0D0507] px-5 py-10 text-white">
+      {/* Graphite Onyx & Crimson Alert Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#EF4444]/16 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-10 h-[26rem] w-[26rem] rounded-full bg-[#FB923C]/14 blur-[145px]" />
+      </div>
 
-        <Link
-          href="/"
-          className="text-sm text-[#64E9F5] hover:underline"
-        >
-          ← Back to HEXGUARD
-        </Link>
+      <div className="relative z-10 mx-auto max-w-4xl">
 
-        <header className="mb-8 mt-8">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#64E9F5]">
+        <div className="flex flex-wrap items-center gap-3">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(239, 68, 68, 0.35)"
+            bgColor="rgba(239, 68, 68, 0.1)"
+            textColor="#FCA5A5"
+          />
+          <BackToDashboard
+            href="/"
+            label="Client Portal"
+            borderColor="rgba(251, 146, 60, 0.3)"
+            bgColor="rgba(251, 146, 60, 0.08)"
+            textColor="#FDBA74"
+            showDashboardIcon={false}
+          />
+        </div>
+
+        <header className="hg-fade-up mb-8 mt-8">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#FB923C]">
             HEXGUARD · Citizen Safety
           </p>
 
           <h1 className="text-4xl font-bold md:text-5xl">
-            Cybercrime <span className="text-[#64E9F5]">Report</span>
+            Cybercrime{" "}
+            <span className="hg-gradient-text bg-gradient-to-r from-[#EF4444] via-[#FB923C] to-[#FCA5A5] bg-clip-text text-transparent">
+              Report
+            </span>
           </h1>
 
-          <p className="mt-4 max-w-2xl leading-7 text-white/60">
+          <p className="mt-4 max-w-2xl leading-7 text-rose-100/65">
             Document a cybercrime incident, organise your information,
             and save your complaint securely in your HEXGUARD account.
           </p>
         </header>
 
-        <div className="mb-8 rounded-2xl border border-[#64E9F5]/20 bg-[#3B0F6A]/20 p-5">
-          <h2 className="font-semibold text-[#64E9F5]">
+        <div className="hg-fade-up hg-delay-1 hg-card mb-8 rounded-2xl border border-[#EF4444]/30 bg-[#EF4444]/[0.09] p-5 backdrop-blur-xl">
+          <h2 className="font-semibold text-[#FCA5A5]">
             Important safety information
           </h2>
-          <p className="mt-2 text-sm leading-6 text-white/70">
+          <p className="mt-2 text-sm leading-6 text-rose-100/75">
             Do not enter passwords, OTPs, full bank card numbers or
             other highly sensitive information. Preserve original
             screenshots, messages, transaction receipts and links.
@@ -171,7 +193,7 @@ export default function ReportPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-[#3B0F6A]/20 md:p-8"
+          className="hg-fade-up hg-delay-2 space-y-6 rounded-3xl border border-[#EF4444]/20 bg-[#1C0B10]/80 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl md:p-8"
         >
           <div>
             <h2 className="text-xl font-bold">Incident information</h2>
@@ -267,7 +289,7 @@ export default function ReportPage() {
               multiple
               accept="image/*,.pdf,.txt,.doc,.docx"
               onChange={(e) => setFiles(e.target.files)}
-              className="mt-2 block w-full rounded-xl border border-white/10 bg-[#040206] p-3 text-sm text-white/65 file:mr-4 file:rounded-lg file:border-0 file:bg-[#3B0F6A] file:px-4 file:py-2 file:text-white"
+              className="mt-2 block w-full rounded-xl border border-white/10 bg-[#0D0507] p-3 text-sm text-white/65 file:mr-4 file:rounded-lg file:border-0 file:bg-[#7F1D1D] file:px-4 file:py-2 file:text-white"
             />
             <p className="mt-2 text-xs leading-5 text-white/40">
               Evidence files are not uploaded yet. Only their names
@@ -275,7 +297,7 @@ export default function ReportPage() {
             </p>
 
             {files && files.length > 0 && (
-              <ul className="mt-3 space-y-1 text-sm text-[#64E9F5]">
+              <ul className="mt-3 space-y-1 text-sm text-[#EF4444]">
                 {Array.from(files).map((file, index) => (
                   <li key={`${file.name}-${index}`}>
                     • {file.name}
@@ -288,7 +310,7 @@ export default function ReportPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#3B0F6A] px-6 py-4 font-semibold text-white transition hover:bg-[#50158b] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-[#7F1D1D] px-6 py-4 font-semibold text-white transition hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Submitting Complaint..." : "Submit Complaint"}
           </button>
@@ -307,8 +329,8 @@ export default function ReportPage() {
         </form>
 
         {summary && (
-          <section className="mt-8 rounded-3xl border border-[#64E9F5]/30 bg-[#3B0F6A]/15 p-6">
-            <h2 className="text-xl font-bold text-[#64E9F5]">
+          <section className="mt-8 rounded-3xl border border-[#EF4444]/30 bg-[#7F1D1D]/15 p-6">
+            <h2 className="text-xl font-bold text-[#EF4444]">
               Your report summary is ready
             </h2>
 
@@ -319,7 +341,7 @@ export default function ReportPage() {
             <button
               type="button"
               onClick={downloadSummary}
-              className="mt-5 w-full rounded-xl bg-[#64E9F5] px-5 py-3 font-bold text-[#040206] transition hover:bg-cyan-300"
+              className="mt-5 w-full rounded-xl bg-[#EF4444] px-5 py-3 font-bold text-[#0D0507] transition hover:bg-cyan-300"
             >
               Download Report Summary
             </button>
@@ -346,9 +368,9 @@ export default function ReportPage() {
               href="https://complaint.nccia.gov.pk/"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/25 p-4 transition hover:border-[#64E9F5]"
+              className="rounded-xl border border-[#EF4444]/30 bg-[#7F1D1D]/25 p-4 transition hover:border-[#EF4444]"
             >
-              <p className="font-semibold text-[#64E9F5]">
+              <p className="font-semibold text-[#EF4444]">
                 NCCIA Complaint Portal
               </p>
               <p className="mt-2 text-sm text-white/55">
@@ -358,9 +380,9 @@ export default function ReportPage() {
 
             <a
               href="tel:1799"
-              className="rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/25 p-4 transition hover:border-[#64E9F5]"
+              className="rounded-xl border border-[#EF4444]/30 bg-[#7F1D1D]/25 p-4 transition hover:border-[#EF4444]"
             >
-              <p className="font-semibold text-[#64E9F5]">
+              <p className="font-semibold text-[#EF4444]">
                 NCCIA Helpline
               </p>
               <p className="mt-2 text-sm text-white/55">

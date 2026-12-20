@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
+import Reveal from "../components/Reveal";
+import BackToDashboard from "../components/BackToDashboard";
 
 type Report = {
   id: string;
@@ -121,7 +123,7 @@ export default function DashboardPage() {
 
     return {
       label: "Pending Review",
-      style: "border-[#64E9F5]/30 bg-[#64E9F5]/10 text-[#64E9F5]",
+      style: "border-[#2DD4BF]/35 bg-[#2DD4BF]/10 text-[#2DD4BF]",
     };
   }
 
@@ -226,89 +228,117 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#040206] text-white">
-        <Loader2 className="h-8 w-8 animate-spin text-[#64E9F5]" />
-        <p className="ml-3">Loading dashboard...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#040B14] text-white">
+        <Loader2 className="h-8 w-8 animate-spin text-[#2DD4BF]" />
+        <p className="ml-3 text-[#CCFBF1]/80">Loading dashboard...</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] px-5 py-8 text-white">
-      <div className="mx-auto max-w-6xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#040B14] px-5 py-8 text-white">
+      {/* Ambient Aurora Navy & Mint Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-35" />
+        <div className="hg-float absolute -left-32 top-0 h-[28rem] w-[28rem] rounded-full bg-[#0D9488]/20 blur-[140px]" />
+        <div className="hg-float-slow absolute -right-32 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#2563EB]/18 blur-[140px]" />
+        <div className="hg-float-fast absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#2DD4BF]/12 blur-[120px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl">
 
         {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <header className="hg-fade-down flex flex-wrap items-center justify-between gap-4 border-b border-[#2DD4BF]/15 pb-6">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-10 w-10 text-[#64E9F5]" />
-            <h1 className="text-2xl font-extrabold">HEX-GUARD</h1>
+            <div className="rounded-xl border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 p-2 shadow-lg shadow-[#2DD4BF]/10">
+              <ShieldCheck className="h-8 w-8 text-[#2DD4BF]" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-wide">
+                HEX-<span className="text-[#2DD4BF]">GUARD</span>
+              </h1>
+              <p className="text-[11px] tracking-widest text-[#60A5FA]/80">
+                SAFETY DASHBOARD
+              </p>
+            </div>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206] transition hover:bg-white"
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <BackToDashboard
+              href="/"
+              label="Client Portal"
+              borderColor="rgba(96, 165, 250, 0.35)"
+              bgColor="rgba(96, 165, 250, 0.1)"
+              textColor="#93C5FD"
+            />
+            <button
+              onClick={handleLogout}
+              className="hg-btn hg-btn-shimmer flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2DD4BF] to-[#60A5FA] px-5 py-2.5 font-semibold text-[#040B14] shadow-lg shadow-[#2DD4BF]/20"
+            >
+              <LogOut size={18} />
+              Logout
+            </button>
+          </div>
         </header>
 
         {/* Welcome Section */}
-        <section className="mt-10">
-          <div className="rounded-3xl border border-[#3B0F6A] bg-gradient-to-br from-[#3B0F6A]/40 to-white/[0.03] p-8 backdrop-blur-xl">
-            <div className="flex items-center gap-3">
-              <User className="h-8 w-8 text-[#64E9F5]" />
+        <section className="hg-fade-up hg-delay-1 mt-10">
+          <div className="hg-card rounded-3xl border border-[#2DD4BF]/25 bg-gradient-to-br from-[#0A2533]/80 via-[#0A1929]/75 to-[#0D2137]/60 p-8 shadow-2xl shadow-black/30 backdrop-blur-xl hover:border-[#2DD4BF]/50">
+            <div className="flex items-center gap-4">
+              <div className="hg-icon-bob rounded-2xl border border-[#2DD4BF]/35 bg-[#2DD4BF]/15 p-3">
+                <User className="h-8 w-8 text-[#2DD4BF]" />
+              </div>
               <div>
-                <h2 className="text-3xl font-bold">
+                <h2 className="hg-gradient-text bg-gradient-to-r from-[#CCFBF1] via-[#2DD4BF] to-[#60A5FA] bg-clip-text text-3xl font-bold text-transparent">
                   Welcome to HEX-GUARD!
                 </h2>
-                <p className="mt-2 text-gray-300">
+                <p className="mt-2 text-slate-300">
                   Your digital safety dashboard.
                 </p>
               </div>
             </div>
 
-            <p className="mt-6 break-all text-sm text-[#64E9F5]">
+            <p className="mt-6 break-all text-sm font-medium text-[#5EEAD4]">
               Logged in as: {email}
             </p>
           </div>
         </section>
 
         {/* Complaint Overview */}
-        <section className="mt-10">
+        <Reveal className="mt-10" delay={60}>
           <h2 className="mb-5 text-2xl font-bold">
             My Complaint Overview
           </h2>
 
           <div className="grid gap-5 sm:grid-cols-3">
-            <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
-              <ClipboardList className="mb-4 h-8 w-8 text-[#64E9F5]" />
-              <p className="text-sm text-gray-400">Total Complaints</p>
+            <div className="hg-card rounded-2xl border border-[#2DD4BF]/25 bg-[#0A1929]/75 p-6 backdrop-blur-xl hover:border-[#2DD4BF]/60 hover:shadow-xl hover:shadow-[#2DD4BF]/10">
+              <ClipboardList className="mb-4 h-8 w-8 text-[#2DD4BF]" />
+              <p className="text-sm text-slate-400">Total Complaints</p>
               <p className="mt-2 text-3xl font-bold">{reports.length}</p>
             </div>
 
-            <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
-              <Clock className="mb-4 h-8 w-8 text-yellow-300" />
-              <p className="text-sm text-gray-400">Active Complaints</p>
+            <div className="hg-card rounded-2xl border border-amber-400/25 bg-[#0A1929]/75 p-6 backdrop-blur-xl hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-400/10">
+              <Clock className="mb-4 h-8 w-8 text-amber-300" />
+              <p className="text-sm text-slate-400">Active Complaints</p>
               <p className="mt-2 text-3xl font-bold">{activeReports}</p>
             </div>
 
-            <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
-              <CheckCircle2 className="mb-4 h-8 w-8 text-green-300" />
-              <p className="text-sm text-gray-400">Resolved Complaints</p>
+            <div className="hg-card rounded-2xl border border-emerald-400/25 bg-[#0A1929]/75 p-6 backdrop-blur-xl hover:border-emerald-400/60 hover:shadow-xl hover:shadow-emerald-400/10">
+              <CheckCircle2 className="mb-4 h-8 w-8 text-emerald-300" />
+              <p className="text-sm text-slate-400">Resolved Complaints</p>
               <p className="mt-2 text-3xl font-bold">{resolvedReports}</p>
             </div>
           </div>
-        </section>
+        </Reveal>
 
         {/* My Complaints */}
-        <section className="mt-12">
+        <Reveal className="mt-12" delay={100}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-bold">My Complaints</h2>
 
             <Link
               href="/report"
-              className="rounded-xl bg-[#3B0F6A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#50158b]"
+              className="hg-btn hg-btn-shimmer rounded-xl bg-gradient-to-r from-[#0D9488] to-[#2563EB] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0D9488]/20"
             >
               + Submit New Complaint
             </Link>
@@ -322,16 +352,16 @@ export default function DashboardPage() {
           )}
 
           {!reportError && reports.length === 0 && (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
-              <FileText className="mx-auto mb-4 h-12 w-12 text-[#64E9F5]" />
+            <div className="hg-card rounded-2xl border border-dashed border-[#2DD4BF]/25 bg-[#0A1929]/65 p-8 text-center backdrop-blur-xl">
+              <FileText className="hg-icon-bob mx-auto mb-4 h-12 w-12 text-[#2DD4BF]" />
               <h3 className="text-lg font-bold">No complaints yet</h3>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-slate-400">
                 Your submitted complaints will appear here.
               </p>
 
               <Link
                 href="/report"
-                className="mt-5 inline-block rounded-xl bg-[#64E9F5] px-6 py-3 font-semibold text-[#040206] transition hover:bg-white"
+                className="hg-btn hg-btn-shimmer mt-5 inline-block rounded-xl bg-[#2DD4BF] px-6 py-3 font-semibold text-[#040B14]"
               >
                 Submit Your First Complaint
               </Link>
@@ -345,15 +375,15 @@ export default function DashboardPage() {
               return (
                 <div
                   key={report.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-[#64E9F5]/40"
+                  className="hg-card rounded-2xl border border-white/10 bg-[#0A1929]/70 p-6 backdrop-blur-xl hover:border-[#2DD4BF]/45"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-bold text-[#64E9F5]">
+                      <h3 className="text-lg font-bold text-[#2DD4BF]">
                         {report.incident_type}
                       </h3>
 
-                      <p className="mt-2 text-xs text-gray-400">
+                      <p className="mt-2 text-xs text-slate-400">
                         Submitted: {formatDate(report.created_at)}
                       </p>
                     </div>
@@ -365,11 +395,11 @@ export default function DashboardPage() {
                     </span>
                   </div>
 
-                  <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-gray-300">
+                  <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-slate-300">
                     {report.description}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-400">
+                  <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-400">
                     {report.platform && (
                       <span>Platform: {report.platform}</span>
                     )}
@@ -381,31 +411,31 @@ export default function DashboardPage() {
                     )}
                   </div>
 
-                  <p className="mt-4 break-all text-xs text-gray-500">
+                  <p className="mt-4 break-all text-xs text-slate-500">
                     Complaint ID: {report.id}
                   </p>
                 </div>
               );
             })}
           </div>
-        </section>
+        </Reveal>
 
         {/* Cyber Safety Services */}
-        <section className="mt-12">
+        <Reveal className="mt-12" delay={120}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="mb-2 text-sm font-semibold tracking-wider text-[#64E9F5]">
+              <p className="mb-2 text-sm font-semibold tracking-wider text-[#60A5FA]">
                 HEX-GUARD TOOLS
               </p>
               <h2 className="text-2xl font-bold">
                 Cyber Safety Services
               </h2>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="mt-2 text-sm text-slate-400">
                 Explore our cybersecurity tools, services and learn more about our team.
               </p>
             </div>
 
-            <span className="rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-4 py-2 text-sm font-semibold text-[#64E9F5]">
+            <span className="rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-4 py-2 text-sm font-semibold text-[#2DD4BF]">
               {services.length} Services
             </span>
           </div>
@@ -414,34 +444,48 @@ export default function DashboardPage() {
             {services.map((service, index) => {
               const Icon = service.icon;
               const isAbout = service.name === "About HEX-GUARD";
+              const colors = [
+                { b: "hover:border-[#84CC16]/60", bg: "bg-[#84CC16]/12", t: "text-[#A3E635]" },
+                { b: "hover:border-[#FB7185]/60", bg: "bg-[#FB7185]/12", t: "text-[#FB7185]" },
+                { b: "hover:border-[#F59E0B]/60", bg: "bg-[#F59E0B]/12", t: "text-[#FBBF24]" },
+                { b: "hover:border-[#F472B6]/60", bg: "bg-[#F472B6]/12", t: "text-[#F472B6]" },
+                { b: "hover:border-[#EF4444]/60", bg: "bg-[#EF4444]/12", t: "text-[#F87171]" },
+                { b: "hover:border-[#EAB308]/60", bg: "bg-[#EAB308]/12", t: "text-[#FACC15]" },
+                { b: "hover:border-[#C084FC]/60", bg: "bg-[#C084FC]/12", t: "text-[#C084FC]" },
+                { b: "hover:border-[#D99B73]/60", bg: "bg-[#D99B73]/12", t: "text-[#D99B73]" },
+                { b: "hover:border-[#5EEAD4]/60", bg: "bg-[#5EEAD4]/12", t: "text-[#5EEAD4]" },
+                { b: "hover:border-[#F43F5E]/60", bg: "bg-[#F43F5E]/12", t: "text-[#FB7185]" },
+                { b: "hover:border-[#FB923C]/60", bg: "bg-[#FB923C]/12", t: "text-[#FB923C]" },
+              ];
+              const c = colors[index % colors.length];
 
               return (
                 <Link
                   key={service.name}
                   href={service.href}
-                  className="group rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
+                  className={`hg-card hg-fade-up hg-delay-${(index % 8) + 1} group rounded-2xl border border-white/10 bg-[#0A1929]/70 p-6 backdrop-blur-xl ${c.b} hover:bg-[#0D2137]/80 hover:shadow-xl hover:shadow-black/30`}
                 >
                   <div className="mb-5 flex items-center justify-between">
-                    <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/40 p-3">
-                      <Icon className="h-7 w-7 text-[#64E9F5]" />
+                    <div className={`rounded-xl border border-white/10 p-3 transition duration-300 group-hover:scale-110 ${c.bg}`}>
+                      <Icon className={`h-7 w-7 ${c.t}`} />
                     </div>
 
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs font-semibold tracking-wider text-slate-500">
                       {isAbout
                         ? "OUR TEAM"
                         : `TOOL ${String(index + 1).padStart(2, "0")}`}
                     </span>
                   </div>
 
-                  <h3 className="font-bold transition group-hover:text-[#64E9F5]">
+                  <h3 className="font-bold transition group-hover:text-white">
                     {service.name}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-gray-400">
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
                     {service.description}
                   </p>
 
-                  <p className="mt-5 text-sm font-semibold text-[#64E9F5]">
+                  <p className={`mt-5 text-sm font-semibold transition group-hover:translate-x-1 ${c.t}`}>
                     {isAbout
                       ? "Meet the team →"
                       : "Open Tool →"}
@@ -450,12 +494,12 @@ export default function DashboardPage() {
               );
             })}
           </div>
-        </section>
+        </Reveal>
 
         {/* Footer */}
-        <footer className="mt-16 border-t border-white/10 pt-6 text-center text-sm text-gray-400">
+        <footer className="mt-16 border-t border-[#2DD4BF]/15 pt-6 text-center text-sm text-slate-400">
           HEX-GUARD — Your Digital Safety Companion
-          <p className="mt-2 text-xs text-[#64E9F5]">
+          <p className="mt-2 text-xs text-[#2DD4BF]">
             A project by HEX-RAIDER
           </p>
         </footer>

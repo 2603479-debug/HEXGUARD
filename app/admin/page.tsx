@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
+import BackToDashboard from "../components/BackToDashboard";
 
 type Lawyer = {
   id: string;
@@ -242,7 +243,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#040206] text-[#64E9F5] flex items-center justify-center">
+      <main className="min-h-screen bg-[#09090B] text-[#C084FC] flex items-center justify-center">
         Checking administrator access...
       </main>
     );
@@ -316,36 +317,52 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#040206] px-5 py-10 text-white">
-      <div className="mx-auto max-w-7xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#09090B] px-5 py-10 text-white">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#C084FC]/16 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#FB7185]/14 blur-[145px]" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* Header */}
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+        <header className="hg-fade-down mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#C084FC]/20 pb-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/40 p-3">
-              <ShieldCheck size={30} className="text-[#64E9F5]" />
+            <div className="rounded-xl border border-[#C084FC]/35 bg-[#C084FC]/12 p-3 shadow-lg shadow-[#C084FC]/10">
+              <ShieldCheck size={30} className="text-[#C084FC]" />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold">HEX-GUARD</h1>
-              <p className="text-sm text-gray-400">
+              <h1 className="hg-gradient-text bg-gradient-to-r from-[#F3E8FF] via-[#C084FC] to-[#FB7185] bg-clip-text text-2xl font-bold text-transparent">
+                HEX-GUARD
+              </h1>
+              <p className="text-sm text-zinc-400">
                 Administrator Dashboard
               </p>
             </div>
           </div>
 
-          <button
-            onClick={logout}
-            className="flex items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-2 text-red-300 transition hover:bg-red-500/20"
-          >
-            <LogOut size={17} />
-            Logout
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <BackToDashboard
+              href="/dashboard"
+              label="Back to Dashboard"
+              borderColor="rgba(192, 132, 252, 0.35)"
+              bgColor="rgba(192, 132, 252, 0.1)"
+              textColor="#D8B4FE"
+            />
+            <button
+              onClick={logout}
+              className="hg-btn flex items-center gap-2 rounded-xl border border-[#FB7185]/35 bg-[#FB7185]/12 px-4 py-2 text-[#FDA4AF] hover:bg-[#FB7185]/22"
+            >
+              <LogOut size={17} />
+              Logout
+            </button>
+          </div>
         </header>
 
         {/* Introduction */}
-        <section className="mb-9">
-          <p className="mb-2 text-sm text-[#64E9F5]">
+        <section className="hg-fade-up hg-delay-1 mb-9">
+          <p className="mb-2 text-sm font-semibold tracking-widest text-[#C084FC]">
             ADMINISTRATION
           </p>
 
@@ -353,7 +370,7 @@ export default function AdminDashboard() {
             Platform Management
           </h2>
 
-          <p className="mt-2 text-gray-400">
+          <p className="mt-2 text-zinc-400">
             Manage platform operations, professional verification,
             and community safety.
           </p>
@@ -361,24 +378,24 @@ export default function AdminDashboard() {
 
         {/* Navigation cards */}
         <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map((section) => {
+          {sections.map((section, idx) => {
             const Icon = section.icon;
 
             return (
               <a
                 key={section.title}
                 href={section.href}
-                className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-5 transition hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
+                className={`hg-card hg-fade-up hg-delay-${(idx % 6) + 1} rounded-2xl border border-[#C084FC]/20 bg-[#18181B]/75 p-5 backdrop-blur-xl hover:border-[#C084FC]/60 hover:bg-[#C084FC]/10`}
               >
-                <Icon size={27} className="mb-4 text-[#64E9F5]" />
+                <Icon size={27} className="mb-4 text-[#C084FC]" />
 
                 <h3 className="font-bold">{section.title}</h3>
 
-                <p className="mt-2 text-sm text-gray-400">
+                <p className="mt-2 text-sm text-zinc-400">
                   {section.description}
                 </p>
 
-                <p className="mt-3 text-xs text-[#64E9F5]">
+                <p className="mt-3 text-xs text-[#FB7185]">
                   {section.detail}
                 </p>
               </a>
@@ -390,7 +407,7 @@ export default function AdminDashboard() {
         {message && (
           <div
             role="status"
-            className="mb-6 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/20 p-4 text-sm text-gray-200"
+            className="mb-6 rounded-xl border border-[#C084FC]/30 bg-[#3B0764]/20 p-4 text-sm text-gray-200"
           >
             {message}
           </div>
@@ -400,7 +417,7 @@ export default function AdminDashboard() {
         <div className="mb-8 flex justify-end">
           <button
             onClick={refreshDashboard}
-            className="flex items-center gap-2 rounded-xl border border-[#64E9F5]/30 px-4 py-2 text-[#64E9F5] hover:bg-[#3B0F6A]/30"
+            className="flex items-center gap-2 rounded-xl border border-[#C084FC]/30 px-4 py-2 text-[#C084FC] hover:bg-[#3B0764]/30"
           >
             <RefreshCw size={16} />
             Refresh Dashboard
@@ -452,7 +469,7 @@ export default function AdminDashboard() {
               {lawyers.map((lawyer) => (
                 <article
                   key={lawyer.id}
-                  className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-5 md:p-7"
+                  className="rounded-2xl border border-[#3B0764] bg-white/[0.04] p-5 md:p-7"
                 >
                   <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -460,7 +477,7 @@ export default function AdminDashboard() {
                         {lawyer.full_name}
                       </h3>
 
-                      <p className="mt-1 text-[#64E9F5]">
+                      <p className="mt-1 text-[#C084FC]">
                         {lawyer.specialization ||
                           "Specialization not provided"}
                       </p>
@@ -520,7 +537,7 @@ export default function AdminDashboard() {
                         onClick={() =>
                           updateStatus(lawyer.id, "approved")
                         }
-                        className="flex items-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206] disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-xl bg-[#C084FC] px-5 py-3 font-semibold text-[#09090B] disabled:opacity-50"
                       >
                         <CheckCircle size={17} />
                         {updatingId === lawyer.id
@@ -554,7 +571,7 @@ export default function AdminDashboard() {
         {/* Cybercrime case management */}
         <section id="reports" className="mb-12 scroll-mt-6">
           <div className="mb-5">
-            <p className="mb-2 text-sm text-[#64E9F5]">
+            <p className="mb-2 text-sm text-[#C084FC]">
               CASE MANAGEMENT
             </p>
 
@@ -604,7 +621,7 @@ export default function AdminDashboard() {
                 return (
                   <article
                     key={report.id}
-                    className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-5 md:p-7"
+                    className="rounded-2xl border border-[#3B0764] bg-white/[0.04] p-5 md:p-7"
                   >
                     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -649,8 +666,8 @@ export default function AdminDashboard() {
                       Report ID: {report.id}
                     </p>
 
-                    <div className="mt-6 rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/15 p-4">
-                      <h4 className="mb-3 font-semibold text-[#64E9F5]">
+                    <div className="mt-6 rounded-xl border border-[#C084FC]/20 bg-[#3B0764]/15 p-4">
+                      <h4 className="mb-3 font-semibold text-[#C084FC]">
                         Lawyer Assignment
                       </h4>
 
@@ -677,7 +694,7 @@ export default function AdminDashboard() {
                                 [report.id]: event.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-[#64E9F5]/30 bg-[#040206] px-4 py-3 text-sm text-white outline-none focus:border-[#64E9F5]"
+                            className="w-full rounded-xl border border-[#C084FC]/30 bg-[#09090B] px-4 py-3 text-sm text-white outline-none focus:border-[#C084FC]"
                           >
                             <option value="">
                               Choose a lawyer
@@ -702,7 +719,7 @@ export default function AdminDashboard() {
                               assigningId === report.id ||
                               !selectedLawyers[report.id]
                             }
-                            className="mt-4 flex items-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="mt-4 flex items-center gap-2 rounded-xl bg-[#C084FC] px-5 py-3 font-semibold text-[#09090B] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <UserCheck size={17} />
 
@@ -721,7 +738,7 @@ export default function AdminDashboard() {
                             Currently assigned to
                           </p>
 
-                          <p className="mt-1 font-semibold text-[#64E9F5]">
+                          <p className="mt-1 font-semibold text-[#C084FC]">
                             {currentLawyer?.full_name ||
                               "Assigned lawyer (profile unavailable)"}
                           </p>
@@ -788,9 +805,9 @@ export default function AdminDashboard() {
         />
 
         {/* Security note */}
-        <section className="mt-10 rounded-2xl border border-[#64E9F5]/30 bg-[#3B0F6A]/20 p-6">
+        <section className="mt-10 rounded-2xl border border-[#C084FC]/30 bg-[#3B0764]/20 p-6">
           <div className="mb-3 flex items-center gap-3">
-            <LockKeyhole className="text-[#64E9F5]" size={25} />
+            <LockKeyhole className="text-[#C084FC]" size={25} />
             <h3 className="text-lg font-bold">
               Administrator Security and Privacy
             </h3>
@@ -863,8 +880,8 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-5">
-      <div className="mb-3 text-[#64E9F5]">{icon}</div>
+    <div className="rounded-2xl border border-[#3B0764] bg-white/[0.04] p-5">
+      <div className="mb-3 text-[#C084FC]">{icon}</div>
       <p className="text-3xl font-bold">{value}</p>
       <p className="mt-1 text-sm text-gray-400">{title}</p>
     </div>
@@ -898,8 +915,8 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-10 text-center">
-      <div className="mb-4 flex justify-center text-[#64E9F5]">
+    <div className="rounded-2xl border border-[#3B0764] bg-white/[0.04] p-10 text-center">
+      <div className="mb-4 flex justify-center text-[#C084FC]">
         {icon}
       </div>
       <h3 className="text-xl font-semibold">{title}</h3>
@@ -924,10 +941,10 @@ function PlaceholderSection({
   return (
     <section
       id={id}
-      className="mb-8 scroll-mt-6 rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6"
+      className="mb-8 scroll-mt-6 rounded-2xl border border-[#3B0764] bg-white/[0.04] p-6"
     >
       <div className="mb-3 flex items-center gap-3">
-        <div className="text-[#64E9F5]">{icon}</div>
+        <div className="text-[#C084FC]">{icon}</div>
         <div>
           <h2 className="text-xl font-bold">{title}</h2>
           <p className="mt-1 text-sm text-gray-400">{description}</p>
@@ -942,7 +959,7 @@ function PlaceholderSection({
       <ul className="space-y-2 text-sm text-gray-300">
         {items.map((item) => (
           <li key={item} className="flex gap-2">
-            <span className="text-[#64E9F5]">•</span>
+            <span className="text-[#C084FC]">•</span>
             {item}
           </li>
         ))}

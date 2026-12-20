@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ShieldCheck,
   Eye,
@@ -104,40 +105,54 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#102C26] px-4 py-12 text-[#F1E8D5]">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0E0814] px-4 py-12 text-[#FFF1F2]">
 
-      {/* Background effects */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#A78BFA]/15 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#A78BFA]/15 blur-[120px]" />
+      {/* Smoked Violet & Peach Glow Background effects */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-35" />
+        <div className="hg-float absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-[#FDA4AF]/18 blur-[130px]" />
+        <div className="hg-float-slow absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-[#FDA4AF]/20 blur-[130px]" />
+      </div>
 
       <div className="relative z-10 w-full max-w-xl">
 
+        <div className="mb-6 flex justify-center">
+          <BackToDashboard
+            href="/"
+            label="Back to Home"
+            borderColor="rgba(253, 164, 175, 0.35)"
+            bgColor="rgba(253, 164, 175, 0.1)"
+            textColor="#FECDD3"
+            showDashboardIcon={false}
+          />
+        </div>
+
         {/* Logo and heading */}
-        <div className="mb-8 text-center">
+        <div className="hg-fade-up mb-8 text-center">
           <Link
             href="/"
             className="mb-6 inline-flex items-center gap-3"
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A78BFA]/40 bg-[#A78BFA]/15">
-              <ShieldCheck className="h-8 w-8 text-[#A78BFA]" />
+            <div className="hg-icon-bob flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FDA4AF]/40 bg-[#FDA4AF]/15 shadow-lg shadow-[#FDA4AF]/15">
+              <ShieldCheck className="h-8 w-8 text-[#FDA4AF]" />
             </div>
 
             <span className="text-2xl font-extrabold tracking-wider">
-              HEX<span className="text-[#A78BFA]">-</span>GUARD
+              HEX<span className="text-[#FDA4AF]">-</span>GUARD
             </span>
           </Link>
 
-          <h1 className="text-3xl font-bold sm:text-4xl">
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#FFE4E6] via-[#FDA4AF] to-[#FDA4AF] bg-clip-text text-3xl font-bold text-transparent sm:text-4xl">
             Create Your Account
           </h1>
 
-          <p className="mt-3 text-sm text-[#D5CCB9]">
+          <p className="mt-3 text-sm text-rose-100/70">
             Join HEX-GUARD and take a step towards safer digital experiences.
           </p>
         </div>
 
         {/* Registration form */}
-        <div className="rounded-3xl border border-white/10 bg-white/[0.07] p-6 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-9">
+        <div className="hg-scale-in hg-delay-2 hg-card rounded-3xl border border-[#FDA4AF]/20 bg-[#1D1029]/75 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-9">
 
           <form onSubmit={handleRegister} className="space-y-5">
 
@@ -147,8 +162,8 @@ export default function RegisterPage() {
                 Full Name
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <User className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
+                <User className="h-5 w-5 text-[#FDA4AF]" />
 
                 <input
                   type="text"
@@ -156,7 +171,7 @@ export default function RegisterPage() {
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
                   autoComplete="name"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
                   required
                 />
               </div>
@@ -168,8 +183,8 @@ export default function RegisterPage() {
                 Email Address
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <Mail className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
+                <Mail className="h-5 w-5 text-[#FDA4AF]" />
 
                 <input
                   type="email"
@@ -177,7 +192,7 @@ export default function RegisterPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address"
                   autoComplete="email"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
                   required
                 />
               </div>
@@ -192,13 +207,13 @@ export default function RegisterPage() {
               <select
                 value={accountType}
                 onChange={(e) => setAccountType(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#173A32] px-4 py-4 text-sm text-white outline-none transition focus:border-[#A78BFA]"
+                className="w-full rounded-xl border border-white/10 bg-[#1B1126] px-4 py-4 text-sm text-white outline-none transition focus:border-[#FDA4AF]"
               >
                 <option value="client">Client</option>
                 <option value="lawyer">Lawyer</option>
               </select>
 
-              <p className="mt-2 text-xs text-[#D5CCB9]">
+              <p className="mt-2 text-xs text-[#FECDD3]">
                 Lawyer accounts may require verification and approval.
               </p>
             </div>
@@ -209,8 +224,8 @@ export default function RegisterPage() {
                 Password
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <Lock className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
+                <Lock className="h-5 w-5 text-[#FDA4AF]" />
 
                 <input
                   type={showPassword ? "text" : "password"}
@@ -218,14 +233,14 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a password"
                   autoComplete="new-password"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
                   required
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-[#D5CCB9] hover:text-white"
+                  className="text-[#FECDD3] hover:text-white"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
@@ -236,7 +251,7 @@ export default function RegisterPage() {
                 </button>
               </div>
 
-              <p className="mt-2 text-xs text-[#D5CCB9]">
+              <p className="mt-2 text-xs text-[#FECDD3]">
                 Use at least 8 characters.
               </p>
             </div>
@@ -247,8 +262,8 @@ export default function RegisterPage() {
                 Confirm Password
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <Lock className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#FDA4AF]">
+                <Lock className="h-5 w-5 text-[#FDA4AF]" />
 
                 <input
                   type={showConfirmPassword ? "text" : "password"}
@@ -256,7 +271,7 @@ export default function RegisterPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm your password"
                   autoComplete="new-password"
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#FECDD3]/50"
                   required
                 />
 
@@ -265,7 +280,7 @@ export default function RegisterPage() {
                   onClick={() =>
                     setShowConfirmPassword(!showConfirmPassword)
                   }
-                  className="text-[#D5CCB9] hover:text-white"
+                  className="text-[#FECDD3] hover:text-white"
                   aria-label={
                     showConfirmPassword ? "Hide password" : "Show password"
                   }
@@ -280,12 +295,12 @@ export default function RegisterPage() {
             </div>
 
             {/* Agreement */}
-            <label className="flex cursor-pointer items-start gap-3 text-sm text-[#D5CCB9]">
+            <label className="flex cursor-pointer items-start gap-3 text-sm text-[#FECDD3]">
               <input
                 type="checkbox"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#A78BFA]"
+                className="mt-1 h-4 w-4 accent-[#FDA4AF]"
               />
 
               <span>
@@ -313,7 +328,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-6 py-4 font-bold text-[#102C26] transition duration-300 hover:bg-[#BDA9FF] hover:shadow-lg hover:shadow-[#A78BFA]/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FDA4AF] px-6 py-4 font-bold text-[#0E0814] transition duration-300 hover:bg-[#FECDD3] hover:shadow-lg hover:shadow-[#FDA4AF]/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating Account..." : "Create Account"}
 
@@ -324,11 +339,11 @@ export default function RegisterPage() {
 
           {/* Login link */}
           <div className="mt-7 border-t border-white/10 pt-6 text-center">
-            <p className="text-sm text-[#D5CCB9]">
+            <p className="text-sm text-[#FECDD3]">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-[#A78BFA] transition hover:text-white"
+                className="font-semibold text-[#FDA4AF] transition hover:text-white"
               >
                 Login here
               </Link>
@@ -336,7 +351,7 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-[#D5CCB9]/60">
+        <p className="mt-6 text-center text-xs text-[#FECDD3]/60">
           HEX-GUARD — Your Digital Safety Companion
         </p>
 

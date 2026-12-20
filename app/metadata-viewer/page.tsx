@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   FileSearch,
   Upload,
@@ -499,40 +500,45 @@ export default function MetadataViewerPage() {
     result?.metadata.filter((item) => item.sensitive).length || 0;
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white">
-      {/* Background effects */}
+    <main className="relative min-h-screen overflow-hidden bg-[#04100C] text-white">
+      {/* Deep Pine & Seafoam Phosphor Background effects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#558B71]/20 blur-[150px]" />
-        <div className="absolute -right-40 top-40 h-96 w-96 rounded-full bg-[#98FBCB]/10 blur-[150px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-40 top-20 h-[28rem] w-[28rem] rounded-full bg-[#10B981]/18 blur-[150px]" />
+        <div className="hg-float-slow absolute -right-40 top-40 h-[26rem] w-[26rem] rounded-full bg-[#5EEAD4]/16 blur-[150px]" />
       </div>
+      <div className="hg-scanline" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 py-10">
         {/* Header */}
-        <header className="mb-10">
-          <a
-            href="/dashboard"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-[#98FBCB] transition hover:text-white"
-          >
-            ← Back to Dashboard
-          </a>
+        <header className="hg-fade-up mb-10">
+          <div className="mb-8">
+            <BackToDashboard
+              href="/dashboard"
+              label="Back to Dashboard"
+              borderColor="rgba(94, 234, 212, 0.35)"
+              bgColor="rgba(94, 234, 212, 0.1)"
+              textColor="#99F6E4"
+            />
+          </div>
 
           <div className="flex items-center gap-4">
-            <div className="rounded-2xl border border-[#98FBCB]/30 bg-[#98FBCB]/10 p-4">
-              <FileSearch size={32} className="text-[#98FBCB]" />
+            <div className="hg-icon-bob rounded-2xl border border-[#5EEAD4]/35 bg-[#5EEAD4]/12 p-4 shadow-lg shadow-[#5EEAD4]/15">
+              <FileSearch size={32} className="text-[#5EEAD4]" />
             </div>
 
             <div>
-              <p className="text-xs font-bold tracking-[0.25em] text-[#7FCFA8]">
+              <p className="text-xs font-bold tracking-[0.25em] text-[#98FBCB]">
                 HEXGUARD PRIVACY TOOL
               </p>
 
-              <h1 className="mt-1 text-3xl font-black sm:text-4xl">
+              <h1 className="hg-gradient-text mt-1 bg-gradient-to-r from-[#CCFBF1] via-[#5EEAD4] to-[#98FBCB] bg-clip-text text-3xl font-black text-transparent sm:text-4xl">
                 Metadata Viewer
               </h1>
             </div>
           </div>
 
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55">
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/65">
             Inspect hidden information inside images and documents.
             Discover metadata such as author details, camera information,
             document properties and possible location data.
@@ -540,7 +546,7 @@ export default function MetadataViewerPage() {
         </header>
 
         {/* Privacy notice */}
-        <div className="mb-8 flex gap-3 rounded-2xl border border-[#98FBCB]/20 bg-[#98FBCB]/5 p-5">
+        <div className="hg-fade-up hg-delay-1 hg-card mb-8 flex gap-3 rounded-2xl border border-[#5EEAD4]/25 bg-[#0B221A]/75 p-5 backdrop-blur-xl">
           <ShieldCheck
             size={24}
             className="mt-0.5 shrink-0 text-[#98FBCB]"
@@ -601,7 +607,7 @@ export default function MetadataViewerPage() {
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={loading}
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#98FBCB] px-7 py-3.5 font-bold text-[#040206] transition hover:bg-[#BFFFED] disabled:opacity-50"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#98FBCB] px-7 py-3.5 font-bold text-[#04100C] transition hover:bg-[#BFFFED] disabled:opacity-50"
             >
               <Upload size={18} />
               Choose File
@@ -807,7 +813,7 @@ export default function MetadataViewerPage() {
 
             <button
               onClick={resetScanner}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#98FBCB] px-6 py-3 font-bold text-[#040206] transition hover:bg-[#BFFFED]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#98FBCB] px-6 py-3 font-bold text-[#04100C] transition hover:bg-[#BFFFED]"
             >
               <RefreshCw size={17} />
               Scan Another File

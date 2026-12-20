@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ArrowLeft,
   Bell,
@@ -112,25 +113,34 @@ export default function NotificationsPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white px-5 py-8 md:px-10">
-      <div className="max-w-5xl mx-auto">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-[#64E9F5] hover:text-white transition mb-8"
-        >
-          <ArrowLeft size={18} />
-          Back to Dashboard
-        </Link>
+    <main className="relative min-h-screen overflow-hidden bg-[#120514] text-white px-5 py-8 md:px-10">
+      {/* Dusk Berry & Neon Fuchsia Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#E879F9]/16 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#F472B6]/16 blur-[145px]" />
+      </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="mb-8">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(232, 121, 249, 0.35)"
+            bgColor="rgba(232, 121, 249, 0.12)"
+            textColor="#F5D0FE"
+          />
+        </div>
+
+        <div className="hg-fade-up flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <p className="text-[#64E9F5] text-sm tracking-[0.25em] mb-2">
+            <p className="text-[#E879F9] text-sm font-semibold tracking-[0.25em] mb-2">
               CLIENT PORTAL
             </p>
-            <h1 className="text-3xl md:text-4xl font-bold">
+            <h1 className="hg-gradient-text bg-gradient-to-r from-[#FAE8FF] via-[#E879F9] to-[#F472B6] bg-clip-text text-3xl md:text-4xl font-bold text-transparent">
               Notifications
             </h1>
-            <p className="text-gray-400 mt-2">
+            <p className="text-fuchsia-100/65 mt-2">
               Stay updated about your cases and consultations.
             </p>
           </div>
@@ -138,7 +148,7 @@ export default function NotificationsPage() {
           <button
             onClick={loadNotifications}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/30 px-5 py-3 hover:bg-[#3B0F6A]/60 transition disabled:opacity-50"
+            className="hg-btn hg-btn-shimmer inline-flex items-center justify-center gap-2 rounded-xl border border-[#E879F9]/35 bg-[#E879F9]/15 px-5 py-3 hover:bg-[#E879F9]/25 disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -148,10 +158,10 @@ export default function NotificationsPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <div className="hg-fade-up hg-delay-1 grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div className="hg-card rounded-2xl border border-[#E879F9]/20 bg-[#240B29]/75 p-5 backdrop-blur-xl">
             <p className="text-gray-400 text-sm">Total Notifications</p>
-            <h2 className="text-3xl font-bold text-[#64E9F5] mt-2">
+            <h2 className="text-3xl font-bold text-[#E879F9] mt-2">
               {notifications.length}
             </h2>
           </div>
@@ -178,7 +188,7 @@ export default function NotificationsPage() {
           </div>
         ) : notifications.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] py-16 px-5 text-center">
-            <Inbox size={45} className="mx-auto text-[#64E9F5] mb-4" />
+            <Inbox size={45} className="mx-auto text-[#E879F9] mb-4" />
             <h2 className="text-xl font-semibold mb-2">
               No Notifications Yet
             </h2>
@@ -192,7 +202,7 @@ export default function NotificationsPage() {
               <div className="flex justify-end mb-4">
                 <button
                   onClick={markAllAsRead}
-                  className="inline-flex items-center gap-2 text-sm text-[#64E9F5] hover:text-white transition"
+                  className="inline-flex items-center gap-2 text-sm text-[#E879F9] hover:text-white transition"
                 >
                   <CheckCheck size={17} />
                   Mark all as read
@@ -207,12 +217,12 @@ export default function NotificationsPage() {
                   className={`rounded-2xl border p-5 transition ${
                     item.is_read
                       ? "border-white/10 bg-white/[0.03]"
-                      : "border-[#64E9F5]/30 bg-[#3B0F6A]/20"
+                      : "border-[#E879F9]/30 bg-[#701A75]/20"
                   }`}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="rounded-xl bg-[#64E9F5]/10 p-3">
-                      <Bell size={21} className="text-[#64E9F5]" />
+                    <div className="rounded-xl bg-[#E879F9]/10 p-3">
+                      <Bell size={21} className="text-[#E879F9]" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -220,7 +230,7 @@ export default function NotificationsPage() {
                         <h2 className="font-semibold">{item.title}</h2>
 
                         {!item.is_read && (
-                          <span className="rounded-full bg-[#64E9F5]/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#64E9F5]">
+                          <span className="rounded-full bg-[#E879F9]/15 px-2 py-1 text-[10px] uppercase tracking-wider text-[#E879F9]">
                             New
                           </span>
                         )}
@@ -240,7 +250,7 @@ export default function NotificationsPage() {
                         {!item.is_read && (
                           <button
                             onClick={() => markAsRead(item.id)}
-                            className="text-xs text-[#64E9F5] hover:text-white transition"
+                            className="text-xs text-[#E879F9] hover:text-white transition"
                           >
                             Mark as read
                           </button>

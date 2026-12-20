@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ArrowLeft,
   CalendarDays,
@@ -169,37 +170,46 @@ export default function ConsultationsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white px-5 py-8 md:px-10">
-      <div className="max-w-5xl mx-auto">
+    <main className="relative min-h-screen overflow-hidden bg-[#041214] text-white px-5 py-8 md:px-10">
+      {/* Nordic Teal & Glacier Blue Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#22D3EE]/16 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#2DD4BF]/16 blur-[145px]" />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto">
 
         {/* Back navigation */}
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-[#64E9F5] hover:text-white transition mb-8"
-        >
-          <ArrowLeft size={18} />
-          Back to Dashboard
-        </Link>
+        <div className="mb-8">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(34, 211, 238, 0.35)"
+            bgColor="rgba(34, 211, 238, 0.1)"
+            textColor="#A5F3FC"
+          />
+        </div>
 
         {/* Page heading */}
-        <div className="mb-8">
-          <p className="text-[#64E9F5] text-sm tracking-[0.25em] mb-2">
+        <div className="hg-fade-up mb-8">
+          <p className="text-[#22D3EE] text-sm font-semibold tracking-[0.25em] mb-2">
             CLIENT PORTAL
           </p>
 
-          <h1 className="text-3xl md:text-4xl font-bold">
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#CFFAFE] via-[#22D3EE] to-[#2DD4BF] bg-clip-text text-3xl md:text-4xl font-bold text-transparent">
             Request a Consultation
           </h1>
 
-          <p className="text-gray-400 mt-2">
+          <p className="text-cyan-100/65 mt-2">
             Request a legal consultation about your cybercrime or legal issue.
           </p>
         </div>
 
         {/* Consultation form */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-6 md:p-8 mb-10 shadow-xl shadow-purple-950/20">
+        <div className="hg-fade-up hg-delay-1 hg-card rounded-2xl border border-[#22D3EE]/20 bg-[#0A2429]/75 backdrop-blur-xl p-6 md:p-8 mb-10 shadow-2xl shadow-black/40">
           <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
-            <CalendarDays className="text-[#64E9F5]" />
+            <CalendarDays className="text-[#22D3EE]" />
             Consultation Request
           </h2>
 
@@ -220,7 +230,7 @@ export default function ConsultationsPage() {
                 min={minDateTime}
                 onChange={(event) => setDate(event.target.value)}
                 required
-                className="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-3 text-white focus:outline-none focus:border-[#64E9F5]"
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-3 text-white focus:outline-none focus:border-[#22D3EE]"
               />
             </div>
 
@@ -241,7 +251,7 @@ export default function ConsultationsPage() {
                 maxLength={2000}
                 rows={5}
                 placeholder="Briefly describe your cybercrime or legal issue..."
-                className="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#64E9F5] resize-y"
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#22D3EE] resize-y"
               />
 
               <p className="text-xs text-gray-500 mt-2">
@@ -268,7 +278,7 @@ export default function ConsultationsPage() {
             <button
               type="submit"
               disabled={submitting || !minDateTime}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3B0F6A] border border-[#64E9F5]/40 px-6 py-3 font-semibold hover:bg-[#52158f] transition disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#134E4A] border border-[#22D3EE]/40 px-6 py-3 font-semibold hover:bg-[#0F766E] transition disabled:opacity-50"
             >
               <Send size={17} />
 
@@ -295,7 +305,7 @@ export default function ConsultationsPage() {
             <button
               onClick={loadAppointments}
               disabled={loading}
-              className="text-[#64E9F5] hover:text-white flex items-center gap-2 text-sm"
+              className="text-[#22D3EE] hover:text-white flex items-center gap-2 text-sm"
             >
               <RefreshCw
                 size={15}
@@ -321,7 +331,7 @@ export default function ConsultationsPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-10 text-center text-gray-400">
               <Clock
                 size={35}
-                className="mx-auto mb-3 text-[#64E9F5]"
+                className="mx-auto mb-3 text-[#22D3EE]"
               />
 
               <h3 className="text-white font-semibold mb-2">
@@ -337,13 +347,13 @@ export default function ConsultationsPage() {
               {appointments.map((appointment) => (
                 <article
                   key={appointment.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 hover:border-[#64E9F5]/30 transition"
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 hover:border-[#22D3EE]/30 transition"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div className="flex items-center gap-2">
                       <CalendarDays
                         size={18}
-                        className="text-[#64E9F5]"
+                        className="text-[#22D3EE]"
                       />
 
                       <p className="font-semibold">

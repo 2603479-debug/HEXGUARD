@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "../../../lib/supabase";
+import BackToDashboard from "../../components/BackToDashboard";
 import {
   ArrowLeft,
   Save,
@@ -193,52 +194,68 @@ export default function LawyerProfilePage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#040206] text-[#64E9F5] flex items-center justify-center">
+      <main className="min-h-screen bg-[#07100E] text-[#4ADE80] flex items-center justify-center">
         Loading professional profile...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white px-5 py-10">
-      <div className="max-w-3xl mx-auto">
+    <main className="relative min-h-screen overflow-hidden bg-[#07100E] text-white px-5 py-10">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-32 -top-24 h-96 w-96 rounded-full bg-[#4ADE80]/16 blur-[140px]" />
+        <div className="hg-float-slow absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#FACC15]/14 blur-[140px]" />
+      </div>
 
-        <Link
-          href="/lawyer-dashboard"
-          className="inline-flex items-center gap-2 text-[#64E9F5] mb-8 hover:underline"
-        >
-          <ArrowLeft size={18} />
-          Back to Dashboard
-        </Link>
+      <div className="relative z-10 max-w-3xl mx-auto">
 
-        <div className="bg-white/[0.04] border border-[#3B0F6A] rounded-3xl p-6 md:p-9 shadow-2xl">
+        <div className="mb-8 flex flex-wrap items-center gap-3">
+          <BackToDashboard
+            href="/lawyer-dashboard"
+            label="Back to Lawyer Dashboard"
+            borderColor="rgba(74, 222, 128, 0.35)"
+            bgColor="rgba(74, 222, 128, 0.1)"
+            textColor="#86EFAC"
+          />
+          <BackToDashboard
+            href="/dashboard"
+            label="Client Dashboard"
+            borderColor="rgba(250, 204, 21, 0.3)"
+            bgColor="rgba(250, 204, 21, 0.08)"
+            textColor="#FDE047"
+            showDashboardIcon={false}
+          />
+        </div>
+
+        <div className="hg-fade-up hg-card bg-[#11221E]/75 border border-[#4ADE80]/25 rounded-3xl p-6 md:p-9 shadow-2xl shadow-black/40 backdrop-blur-xl">
 
           <div className="flex items-center gap-4 mb-7">
-            <div className="p-3 rounded-2xl bg-[#3B0F6A]/40 border border-[#64E9F5]/20">
-              <Scale size={30} className="text-[#64E9F5]" />
+            <div className="hg-icon-bob p-3 rounded-2xl bg-[#4ADE80]/15 border border-[#4ADE80]/30">
+              <Scale size={30} className="text-[#4ADE80]" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold">
+              <h1 className="hg-gradient-text bg-gradient-to-r from-[#DCFCE7] via-[#4ADE80] to-[#FACC15] bg-clip-text text-2xl md:text-3xl font-bold text-transparent">
                 Professional Profile
               </h1>
-              <p className="text-gray-400 text-sm">
+              <p className="text-[#A7F3D0]/70 text-sm">
                 HEX-GUARD Lawyer Registration
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/20 p-4 mb-7">
-            <div className="flex items-center gap-2 text-[#64E9F5] mb-2">
+          <div className="rounded-xl border border-[#FACC15]/25 bg-[#FACC15]/[0.07] p-4 mb-7">
+            <div className="flex items-center gap-2 text-[#FACC15] mb-2">
               <ShieldCheck size={20} />
               <span className="font-semibold">Verification information</span>
             </div>
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-gray-200/90">
               Submit accurate professional details. Your application will
               remain pending until an administrator checks your credentials.
               Submission does not mean that you are a verified lawyer.
             </p>
             {profile && (
-              <p className="mt-3 text-sm text-yellow-300">
+              <p className="mt-3 text-sm text-[#4ADE80]">
                 Current status: {profile.verification_status || "Pending"}
               </p>
             )}
@@ -247,18 +264,18 @@ export default function LawyerProfilePage() {
           {message && (
             <div
               role="status"
-              className="mb-6 rounded-xl border border-[#64E9F5]/30 bg-[#64E9F5]/10 p-4 text-sm text-gray-100"
+              className="hg-scale-in mb-6 rounded-xl border border-[#4ADE80]/35 bg-[#4ADE80]/12 p-4 text-sm text-emerald-100"
             >
               {message}
             </div>
           )}
 
           {locked ? (
-            <div className="rounded-xl border border-yellow-400/30 bg-yellow-400/10 p-5">
-              <h2 className="font-semibold text-yellow-300 mb-2">
+            <div className="rounded-xl border border-[#FACC15]/30 bg-[#FACC15]/10 p-5">
+              <h2 className="font-semibold text-[#FACC15] mb-2">
                 Profile editing is locked
               </h2>
-              <p className="text-sm text-gray-300">
+              <p className="text-sm text-gray-200">
                 Your application is currently {profile?.verification_status}.
                 Contact the HEX-GUARD administrator if you need to change
                 your submitted details.
@@ -268,7 +285,7 @@ export default function LawyerProfilePage() {
             <form onSubmit={handleSubmit} className="space-y-5">
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Full Name *
                 </label>
                 <input
@@ -276,12 +293,12 @@ export default function LawyerProfilePage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full legal name"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Specialization *
                 </label>
                 <input
@@ -289,12 +306,12 @@ export default function LawyerProfilePage() {
                   value={specialization}
                   onChange={(e) => setSpecialization(e.target.value)}
                   placeholder="e.g. Cybercrime, Criminal Law, Civil Law"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   City *
                 </label>
                 <input
@@ -302,12 +319,12 @@ export default function LawyerProfilePage() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. Islamabad"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Bar Council *
                 </label>
                 <input
@@ -315,12 +332,12 @@ export default function LawyerProfilePage() {
                   value={barCouncil}
                   onChange={(e) => setBarCouncil(e.target.value)}
                   placeholder="Enter your Bar Council name"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Bar Council Registration Number *
                 </label>
                 <input
@@ -328,12 +345,12 @@ export default function LawyerProfilePage() {
                   value={registrationNumber}
                   onChange={(e) => setRegistrationNumber(e.target.value)}
                   placeholder="Enter your registration number"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Education *
                 </label>
                 <input
@@ -341,12 +358,12 @@ export default function LawyerProfilePage() {
                   value={education}
                   onChange={(e) => setEducation(e.target.value)}
                   placeholder="e.g. LLB, University name"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Years of Experience *
                 </label>
                 <input
@@ -357,12 +374,12 @@ export default function LawyerProfilePage() {
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
                   placeholder="e.g. 5"
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
+                <label className="block text-sm text-emerald-100/80 mb-2">
                   Professional Introduction *
                 </label>
                 <textarea
@@ -371,14 +388,14 @@ export default function LawyerProfilePage() {
                   value={introduction}
                   onChange={(e) => setIntroduction(e.target.value)}
                   placeholder="Briefly describe your legal experience and services..."
-                  className="w-full rounded-xl bg-black/40 border border-[#3B0F6A] p-3 outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl bg-[#07100E]/70 border border-[#4ADE80]/25 p-3 outline-none transition focus:border-[#4ADE80] focus:ring-2 focus:ring-[#4ADE80]/20"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#64E9F5] text-[#040206] font-bold p-4 hover:bg-[#64E9F5]/80 disabled:opacity-50"
+                className="hg-btn hg-btn-shimmer w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4ADE80] to-[#FACC15] text-[#07100E] font-bold p-4 shadow-lg shadow-[#4ADE80]/20 disabled:opacity-50"
               >
                 <Save size={19} />
                 {saving ? "Saving..." : "Submit Professional Profile"}
@@ -387,7 +404,7 @@ export default function LawyerProfilePage() {
             </form>
           )}
 
-          <p className="text-xs text-gray-500 mt-6">
+          <p className="text-xs text-emerald-100/50 mt-6">
             <UserRound size={14} className="inline mr-1" />
             Your profile is associated with your logged-in account.
           </p>

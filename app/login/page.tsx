@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
@@ -77,37 +78,51 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#102C26] px-4 py-12 text-[#F1E8D5]">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#061114] px-4 py-12 text-[#ECFDF5]">
 
-      {/* Background effects */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#A78BFA]/15 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#A78BFA]/15 blur-[120px]" />
+      {/* Arctic Slate & Emerald Spark Background effects */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-35" />
+        <div className="hg-float absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-[#34D399]/18 blur-[130px]" />
+        <div className="hg-float-slow absolute -bottom-32 -right-32 h-[26rem] w-[26rem] rounded-full bg-[#38BDF8]/18 blur-[130px]" />
+      </div>
 
       <div className="relative z-10 w-full max-w-md">
 
+        <div className="mb-6 flex justify-center">
+          <BackToDashboard
+            href="/"
+            label="Back to Home"
+            borderColor="rgba(52, 211, 153, 0.35)"
+            bgColor="rgba(52, 211, 153, 0.1)"
+            textColor="#6EE7B7"
+            showDashboardIcon={false}
+          />
+        </div>
+
         {/* Logo */}
-        <div className="mb-8 text-center">
-          <Link href="/" className="mb-6 inline-flex items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A78BFA]/40 bg-[#A78BFA]/15">
-              <ShieldCheck className="h-8 w-8 text-[#A78BFA]" />
+        <div className="hg-fade-up mb-8 text-center">
+          <Link href="/" className="mb-6 inline-flex items-center gap-3 group">
+            <div className="hg-icon-bob flex h-14 w-14 items-center justify-center rounded-2xl border border-[#34D399]/40 bg-[#34D399]/15 shadow-lg shadow-[#34D399]/15">
+              <ShieldCheck className="h-8 w-8 text-[#34D399]" />
             </div>
 
             <span className="text-2xl font-extrabold tracking-wider">
-              HEX<span className="text-[#A78BFA]">-</span>GUARD
+              HEX<span className="text-[#34D399]">-</span>GUARD
             </span>
           </Link>
 
-          <h1 className="text-3xl font-bold">
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#D1FAE5] via-[#34D399] to-[#38BDF8] bg-clip-text text-3xl font-bold text-transparent">
             Welcome Back
           </h1>
 
-          <p className="mt-3 text-sm text-[#D5CCB9]">
+          <p className="mt-3 text-sm text-emerald-100/70">
             Login to access your HEX-GUARD account.
           </p>
         </div>
 
         {/* Login card */}
-        <div className="rounded-3xl border border-white/10 bg-white/[0.07] p-7 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-9">
+        <div className="hg-scale-in hg-delay-2 hg-card rounded-3xl border border-[#34D399]/20 bg-[#0E2228]/75 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-9">
 
           <form onSubmit={handleLogin} className="space-y-6">
 
@@ -117,8 +132,8 @@ export default function LoginPage() {
                 Email Address
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <Mail className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#34D399]">
+                <Mail className="h-5 w-5 text-[#34D399]" />
 
                 <input
                   type="email"
@@ -127,7 +142,7 @@ export default function LoginPage() {
                   placeholder="Enter your email"
                   autoComplete="email"
                   required
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#A7F3D0]/50"
                 />
               </div>
             </div>
@@ -138,8 +153,8 @@ export default function LoginPage() {
                 Password
               </label>
 
-              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#A78BFA]">
-                <Lock className="h-5 w-5 text-[#A78BFA]" />
+              <div className="flex items-center rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#34D399]">
+                <Lock className="h-5 w-5 text-[#34D399]" />
 
                 <input
                   type={showPassword ? "text" : "password"}
@@ -148,13 +163,13 @@ export default function LoginPage() {
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   required
-                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#D5CCB9]/50"
+                  className="w-full bg-transparent px-3 py-4 text-sm text-white outline-none placeholder:text-[#A7F3D0]/50"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-[#D5CCB9] hover:text-white"
+                  className="text-[#A7F3D0] hover:text-white"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
@@ -186,7 +201,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A78BFA] px-6 py-4 font-bold text-[#102C26] transition duration-300 hover:bg-[#BDA9FF] hover:shadow-lg hover:shadow-[#A78BFA]/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#34D399] px-6 py-4 font-bold text-[#061114] transition duration-300 hover:bg-[#6EE7B7] hover:shadow-lg hover:shadow-[#34D399]/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Logging in..." : "Login to Account"}
 
@@ -197,11 +212,11 @@ export default function LoginPage() {
 
           {/* Register link */}
           <div className="mt-7 border-t border-white/10 pt-6 text-center">
-            <p className="text-sm text-[#D5CCB9]">
+            <p className="text-sm text-[#A7F3D0]">
               Don't have an account?{" "}
               <Link
                 href="/register"
-                className="font-semibold text-[#A78BFA] hover:text-white"
+                className="font-semibold text-[#34D399] hover:text-white"
               >
                 Register here
               </Link>
@@ -210,7 +225,7 @@ export default function LoginPage() {
 
         </div>
 
-        <p className="mt-6 text-center text-xs text-[#D5CCB9]/60">
+        <p className="mt-6 text-center text-xs text-[#A7F3D0]/60">
           HEX-GUARD — Your Digital Safety Companion
         </p>
 

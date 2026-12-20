@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import type { ReactNode } from "react";
 import {
   ShieldAlert,
@@ -131,28 +132,30 @@ export default function ThreatIntelligencePage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white">
-      {/* Background effects */}
+    <main className="relative min-h-screen overflow-hidden bg-[#090B10] text-white">
+      {/* Tactical Charcoal & Neon Scarlet/Ice Background effects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-purple-900/20 blur-[120px]" />
-        <div className="absolute -right-40 top-40 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#F43F5E]/18 blur-[130px]" />
+        <div className="hg-float-slow absolute -right-40 top-40 h-[26rem] w-[26rem] rounded-full bg-[#38BDF8]/15 blur-[130px]" />
       </div>
+      <div className="hg-scanline" />
 
-      <div className="relative mx-auto max-w-7xl px-5 py-8 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {/* Navigation */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <Link
+        <div className="hg-fade-down mb-8 flex flex-wrap items-center justify-between gap-4">
+          <BackToDashboard
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-[#64E9F5]"
-          >
-            <ArrowLeft size={17} />
-            Back to Dashboard
-          </Link>
+            label="Back to Dashboard"
+            borderColor="rgba(244, 63, 94, 0.35)"
+            bgColor="rgba(244, 63, 94, 0.1)"
+            textColor="#FDA4AF"
+          />
 
           <button
             onClick={() => void fetchThreats()}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-2.5 text-sm font-medium text-[#64E9F5] transition hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="hg-btn hg-btn-shimmer inline-flex items-center gap-2 rounded-xl border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-4 py-2.5 text-sm font-medium text-[#7DD3FC] hover:bg-[#38BDF8]/22 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               size={16}
@@ -163,22 +166,22 @@ export default function ThreatIntelligencePage() {
         </div>
 
         {/* Header */}
-        <section className="mb-9">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#64E9F5]">
-            <Radio size={14} />
+        <section className="hg-fade-up hg-delay-1 mb-9">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F43F5E]/35 bg-[#F43F5E]/12 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#FDA4AF]">
+            <Radio size={14} className="hg-border-pulse" />
             Live Threat Feed
           </div>
 
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10">
-              <ShieldAlert size={34} className="text-[#64E9F5]" />
+            <div className="hg-icon-bob flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#F43F5E]/35 bg-[#F43F5E]/15 shadow-lg shadow-[#F43F5E]/20">
+              <ShieldAlert size={34} className="text-[#F43F5E]" />
             </div>
 
             <div>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h1 className="hg-gradient-text bg-gradient-to-r from-[#FFE4E6] via-[#F43F5E] to-[#38BDF8] bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl">
                 Threat Intelligence
               </h1>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-400 sm:text-base">
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300/80 sm:text-base">
                 Monitor vulnerabilities listed in the CISA Known
                 Exploited Vulnerabilities Catalog.
               </p>
@@ -259,7 +262,7 @@ export default function ThreatIntelligencePage() {
               href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-[#64E9F5] hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-[#38BDF8] hover:underline"
             >
               Official CISA Catalog
               <ExternalLink size={15} />
@@ -288,7 +291,7 @@ export default function ThreatIntelligencePage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search CVE, vendor, product or vulnerability..."
-                className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-cyan-400/50"
+                className="w-full rounded-xl border border-white/10 bg-white/[0.05] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-rose-400/50"
               />
             </div>
 
@@ -327,7 +330,7 @@ export default function ThreatIntelligencePage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-12 text-center">
               <RefreshCw
                 size={30}
-                className="mx-auto animate-spin text-[#64E9F5]"
+                className="mx-auto animate-spin text-[#38BDF8]"
               />
               <p className="mt-4 text-sm text-gray-400">
                 Retrieving threat intelligence...
@@ -351,10 +354,10 @@ export default function ThreatIntelligencePage() {
               {filteredThreats.map((threat) => (
                 <article
                   key={threat.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl transition hover:border-cyan-400/30 hover:bg-white/[0.06]"
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl transition hover:border-rose-400/30 hover:bg-white/[0.06]"
                 >
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 font-mono text-xs font-bold text-[#64E9F5]">
+                    <span className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-3 py-1.5 font-mono text-xs font-bold text-[#38BDF8]">
                       {threat.id}
                     </span>
 
@@ -422,7 +425,7 @@ export default function ThreatIntelligencePage() {
                       href={threat.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#64E9F5] hover:underline"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#38BDF8] hover:underline"
                     >
                       View Official CVE Record
                       <ExternalLink size={15} />
@@ -479,7 +482,7 @@ function StatCard({
     <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-gray-400">{title}</p>
-        <span className="text-[#64E9F5]">{icon}</span>
+        <span className="text-[#38BDF8]">{icon}</span>
       </div>
       <p className="text-3xl font-bold text-white">{value}</p>
     </div>

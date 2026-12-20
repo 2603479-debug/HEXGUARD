@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   Scale,
   ShieldCheck,
@@ -163,18 +164,29 @@ export default function CaseMatcherPage() {
 
       {/* Ambient background effects */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-32 h-96 w-96 rounded-full bg-[#A64B2A]/20 blur-[130px]" />
-        <div className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-[#C87950]/15 blur-[140px]" />
-        <div className="absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-[#8A3F25]/15 blur-[130px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-40 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#A64B2A]/24 blur-[130px]" />
+        <div className="hg-float-slow absolute -right-40 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#C87950]/18 blur-[140px]" />
+        <div className="hg-float-fast absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-[#8A3F25]/18 blur-[130px]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl">
 
+        <div className="mb-8">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(200, 121, 80, 0.38)"
+            bgColor="rgba(166, 75, 42, 0.16)"
+            textColor="#F4CFAF"
+          />
+        </div>
+
         {/* Page heading */}
-        <div className="mb-10">
+        <div className="hg-fade-up mb-10">
 
           <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl border border-[#C87950]/30 bg-[#A64B2A]/15 p-3 shadow-lg shadow-[#A64B2A]/10 backdrop-blur-xl">
+            <div className="hg-icon-bob rounded-xl border border-[#C87950]/35 bg-[#A64B2A]/18 p-3 shadow-lg shadow-[#A64B2A]/15 backdrop-blur-xl">
               <Scale className="h-7 w-7 text-[#D99B73]" />
             </div>
 
@@ -185,7 +197,7 @@ export default function CaseMatcherPage() {
 
           <h1 className="text-4xl font-bold tracking-tight text-[#F4E9DC] sm:text-5xl">
             Cyber Law{" "}
-            <span className="bg-gradient-to-r from-[#E0A27B] via-[#C87950] to-[#A64B2A] bg-clip-text text-transparent">
+            <span className="hg-gradient-text bg-gradient-to-r from-[#F0C19A] via-[#C87950] to-[#A64B2A] bg-clip-text text-transparent">
               Case Matcher
             </span>
           </h1>
@@ -198,7 +210,7 @@ export default function CaseMatcherPage() {
         </div>
 
         {/* Privacy notice */}
-        <div className="mb-8 flex gap-3 rounded-2xl border border-[#C87950]/25 bg-[#A64B2A]/10 p-5 shadow-lg shadow-black/10 backdrop-blur-2xl">
+        <div className="hg-fade-up hg-delay-1 hg-card mb-8 flex gap-3 rounded-2xl border border-[#C87950]/25 bg-[#A64B2A]/12 p-5 shadow-lg shadow-black/15 backdrop-blur-2xl">
           <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-[#E0A27B]" />
 
           <div>

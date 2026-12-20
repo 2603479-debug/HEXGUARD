@@ -17,6 +17,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { createClient } from "../../../lib/supabase";
+import BackToDashboard from "../../components/BackToDashboard";
 
 type Lawyer = {
   id: string;
@@ -110,7 +111,7 @@ function LawyerProfileContent() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#040206] text-[#64E9F5]">
+      <main className="flex min-h-screen items-center justify-center bg-[#060E16] text-[#FBBF24]">
         <Loader2 className="mr-3 animate-spin" size={25} />
         Loading lawyer profile...
       </main>
@@ -119,9 +120,9 @@ function LawyerProfileContent() {
 
   if (error || !lawyer) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#040206] px-5 text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#060E16] px-5 text-white">
         <div className="max-w-md text-center">
-          <Scale size={45} className="mx-auto text-[#64E9F5]" />
+          <Scale size={45} className="mx-auto text-[#FBBF24]" />
           <h1 className="mt-5 text-2xl font-bold">
             Profile Not Available
           </h1>
@@ -130,7 +131,7 @@ function LawyerProfileContent() {
           </p>
           <Link
             href="/lawyers"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#64E9F5] px-6 py-3 font-bold text-[#040206]"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FBBF24] px-6 py-3 font-bold text-[#060E16]"
           >
             <ArrowLeft size={18} />
             Back to Lawyers
@@ -141,23 +142,37 @@ function LawyerProfileContent() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#040206] px-5 py-12 text-white">
-      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#3B0F6A]/30 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-[#64E9F5]/10 blur-[120px]" />
+    <main className="relative min-h-screen overflow-hidden bg-[#060E16] px-5 py-12 text-white">
+      {/* Ocean Slate & Pearl Gold Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-40 top-20 h-[28rem] w-[28rem] rounded-full bg-[#FBBF24]/16 blur-[140px]" />
+        <div className="hg-float-slow absolute -right-40 bottom-20 h-[28rem] w-[28rem] rounded-full bg-[#38BDF8]/16 blur-[140px]" />
+      </div>
 
-      <div className="relative mx-auto max-w-5xl">
-        <Link
-          href="/lawyers"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-[#64E9F5] hover:text-white"
-        >
-          <ArrowLeft size={18} />
-          Back to Lawyers
-        </Link>
+      <div className="relative z-10 mx-auto max-w-5xl">
+        <div className="mb-8 flex flex-wrap items-center gap-3">
+          <BackToDashboard
+            href="/lawyers"
+            label="Back to Lawyers"
+            borderColor="rgba(56, 189, 248, 0.35)"
+            bgColor="rgba(56, 189, 248, 0.1)"
+            textColor="#BAE6FD"
+            showDashboardIcon={false}
+          />
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(251, 191, 36, 0.35)"
+            bgColor="rgba(251, 191, 36, 0.1)"
+            textColor="#FDE68A"
+          />
+        </div>
 
-        <section className="rounded-3xl border border-[#64E9F5]/20 bg-white/[0.04] p-7 shadow-2xl shadow-purple-950/20 backdrop-blur-xl">
+        <section className="hg-fade-up hg-card rounded-3xl border border-[#FBBF24]/25 bg-[#0E1E2E]/75 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-[#64E9F5]/30 bg-[#3B0F6A]/40">
-              <UserRound size={48} className="text-[#64E9F5]" />
+            <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-[#FBBF24]/30 bg-[#0E3A5D]/40">
+              <UserRound size={48} className="text-[#FBBF24]" />
             </div>
 
             <div className="flex-1">
@@ -165,7 +180,7 @@ function LawyerProfileContent() {
                 <h1 className="text-3xl font-bold">
                   {lawyer.full_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-3 py-1 text-xs text-[#64E9F5]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-3 py-1 text-xs text-[#FBBF24]">
                   <ShieldCheck size={14} />
                   Approved profile
                 </span>
@@ -176,7 +191,7 @@ function LawyerProfileContent() {
               </p>
 
               <p className="mt-3 flex items-center gap-2 text-sm text-white/50">
-                <MapPin size={16} className="text-[#64E9F5]" />
+                <MapPin size={16} className="text-[#FBBF24]" />
                 {lawyer.city || "Location not provided"}
               </p>
             </div>
@@ -184,7 +199,7 @@ function LawyerProfileContent() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <BriefcaseBusiness className="mb-3 text-[#64E9F5]" />
+              <BriefcaseBusiness className="mb-3 text-[#FBBF24]" />
               <p className="text-sm text-white/50">Experience</p>
               <p className="mt-1 font-semibold">
                 {lawyer.experience_years != null
@@ -194,7 +209,7 @@ function LawyerProfileContent() {
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-              <GraduationCap className="mb-3 text-[#64E9F5]" />
+              <GraduationCap className="mb-3 text-[#FBBF24]" />
               <p className="text-sm text-white/50">Education</p>
               <p className="mt-1 font-semibold">
                 {lawyer.education || "Not provided"}
@@ -211,7 +226,7 @@ function LawyerProfileContent() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[#64E9F5]/20 bg-white/[0.04] p-7 backdrop-blur-xl">
+        <section className="mt-8 rounded-3xl border border-[#FBBF24]/20 bg-white/[0.04] p-7 backdrop-blur-xl">
           <div className="mb-6">
             <h2 className="text-2xl font-bold">
               Request an Appointment
@@ -230,7 +245,7 @@ function LawyerProfileContent() {
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#64E9F5]"
+                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#FBBF24]"
               />
             </div>
 
@@ -243,7 +258,7 @@ function LawyerProfileContent() {
                 value={clientEmail}
                 onChange={(e) => setClientEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#64E9F5]"
+                className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#FBBF24]"
               />
             </div>
 
@@ -254,14 +269,14 @@ function LawyerProfileContent() {
               <div className="relative">
                 <CalendarDays
                   size={18}
-                  className="absolute left-4 top-3.5 text-[#64E9F5]"
+                  className="absolute left-4 top-3.5 text-[#FBBF24]"
                 />
                 <input
                   type="date"
                   min={new Date().toLocaleDateString("en-CA")}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-black/30 py-3 pl-11 pr-4 text-white outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 py-3 pl-11 pr-4 text-white outline-none focus:border-[#FBBF24]"
                 />
               </div>
             </div>
@@ -273,12 +288,12 @@ function LawyerProfileContent() {
               <div className="relative">
                 <Clock
                   size={18}
-                  className="absolute left-4 top-3.5 text-[#64E9F5]"
+                  className="absolute left-4 top-3.5 text-[#FBBF24]"
                 />
                 <select
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#100b16] py-3 pl-11 pr-4 text-white outline-none focus:border-[#64E9F5]"
+                  className="w-full rounded-xl border border-white/10 bg-[#100b16] py-3 pl-11 pr-4 text-white outline-none focus:border-[#FBBF24]"
                 >
                   <option value="">Select a time</option>
                   <option value="10:00 AM">10:00 AM</option>
@@ -299,7 +314,7 @@ function LawyerProfileContent() {
               onChange={(e) => setReason(e.target.value)}
               rows={4}
               placeholder="Briefly describe your legal issue..."
-              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#64E9F5]"
+              className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none focus:border-[#FBBF24]"
             />
           </div>
 
@@ -310,7 +325,7 @@ function LawyerProfileContent() {
           )}
 
           {confirmation && (
-            <div className="mt-4 rounded-xl border border-[#64E9F5]/30 bg-[#64E9F5]/10 p-4 text-sm text-[#64E9F5]">
+            <div className="mt-4 rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/10 p-4 text-sm text-[#FBBF24]">
               Your appointment request has passed the demo form checks.
               It has not been sent or saved yet.
             </div>
@@ -319,7 +334,7 @@ function LawyerProfileContent() {
           <button
             type="button"
             onClick={submitBooking}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#64E9F5] px-7 py-3 font-bold text-[#040206] transition hover:bg-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FBBF24] px-7 py-3 font-bold text-[#060E16] transition hover:bg-white"
           >
             Request Appointment
             <ArrowLeft size={18} className="rotate-180" />
@@ -334,7 +349,7 @@ export default function LawyerProfilePage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-[#040206] text-[#64E9F5]">
+        <main className="flex min-h-screen items-center justify-center bg-[#060E16] text-[#FBBF24]">
           Loading lawyer profile...
         </main>
       }

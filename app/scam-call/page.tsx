@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { Phone, ShieldAlert, ShieldCheck, RotateCcw } from "lucide-react";
+import BackToDashboard from "../components/BackToDashboard";
 
 export default function ScamCallChecker() {
   const [phone, setPhone] = useState("");
@@ -85,27 +86,41 @@ export default function ScamCallChecker() {
     result.startsWith("Potential warning signs");
 
   return (
-    <main className="min-h-screen bg-[#102C26] px-5 py-12 text-[#F1E8D5]">
-      <div className="mx-auto max-w-3xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#0E0905] px-5 py-12 text-[#FFFBEB]">
+      {/* Volcanic Slate & Solar Amber Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-10 h-[28rem] w-[28rem] rounded-full bg-[#F59E0B]/16 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#F97316]/16 blur-[145px]" />
+      </div>
+      <div className="hg-scanline" />
 
-        <a href="/dashboard" className="text-sm text-[#A78BFA] hover:underline">
-          ← Back to Dashboard
-        </a>
+      <div className="relative z-10 mx-auto max-w-3xl">
 
-        <div className="mt-10 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#A78BFA]/15">
-            <Phone size={34} className="text-[#A78BFA]" />
+        <BackToDashboard
+          href="/dashboard"
+          label="Back to Dashboard"
+          borderColor="rgba(245, 158, 11, 0.35)"
+          bgColor="rgba(245, 158, 11, 0.1)"
+          textColor="#FCD34D"
+        />
+
+        <div className="hg-fade-up mt-10 text-center">
+          <div className="hg-icon-bob mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[#F59E0B]/15 shadow-lg shadow-[#F59E0B]/20">
+            <Phone size={36} className="text-[#F59E0B]" />
           </div>
 
-          <h1 className="text-4xl font-bold">Scam Call Checker</h1>
+          <h1 className="hg-gradient-text bg-gradient-to-r from-[#FEF3C7] via-[#F59E0B] to-[#F97316] bg-clip-text text-4xl font-extrabold text-transparent">
+            Scam Call Checker
+          </h1>
 
-          <p className="mt-3 text-[#F1E8D5]/65">
+          <p className="mt-3 text-[#FFFBEB]/70">
             Review suspicious calls and identify common scam warning signs.
           </p>
         </div>
 
-        <section className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-7 shadow-xl">
-          <label className="mb-3 block text-sm font-semibold">
+        <section className="hg-fade-up hg-delay-2 hg-card mt-10 rounded-3xl border border-[#F59E0B]/25 bg-[#1C120B]/80 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl hover:border-[#F97316]/50">
+          <label className="mb-3 block text-sm font-semibold text-[#FDE68A]">
             Caller phone number
           </label>
 
@@ -114,10 +129,10 @@ export default function ScamCallChecker() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g. +92 3XX XXXXXXX"
-            className="w-full rounded-xl border border-white/15 bg-black/20 px-4 py-4 text-white outline-none focus:border-[#A78BFA]"
+            className="w-full rounded-xl border border-[#F59E0B]/25 bg-black/35 px-4 py-4 text-white outline-none transition duration-300 focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/25"
           />
 
-          <label className="mb-3 mt-6 block text-sm font-semibold">
+          <label className="mb-3 mt-6 block text-sm font-semibold text-[#FDE68A]">
             What did the caller say?
           </label>
 
@@ -126,23 +141,23 @@ export default function ScamCallChecker() {
             onChange={(e) => setCallDetails(e.target.value)}
             placeholder="Describe what happened during the call..."
             rows={6}
-            className="w-full resize-y rounded-xl border border-white/15 bg-black/20 px-4 py-4 text-white outline-none focus:border-[#A78BFA]"
+            className="w-full resize-y rounded-xl border border-[#F59E0B]/25 bg-black/35 px-4 py-4 text-white outline-none transition duration-300 focus:border-[#F59E0B] focus:ring-2 focus:ring-[#F59E0B]/25"
           />
 
           <button
             onClick={analyzeCall}
-            className="mt-5 w-full rounded-xl bg-[#A78BFA] px-5 py-4 font-bold text-[#102C26] transition hover:opacity-90"
+            className="hg-btn hg-btn-shimmer mt-5 w-full rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#F97316] px-5 py-4 font-bold text-[#0E0905] shadow-lg shadow-[#F59E0B]/25"
           >
             Analyze Call
           </button>
 
           {checked && (
-            <div className="mt-7 rounded-2xl border border-white/10 bg-black/20 p-5">
+            <div className="hg-scale-in mt-7 rounded-2xl border border-[#F59E0B]/25 bg-black/35 p-5">
               <div className="mb-4 flex items-center gap-3">
                 {suspicious ? (
-                  <ShieldAlert className="text-red-400" size={26} />
+                  <ShieldAlert className="text-orange-400" size={26} />
                 ) : (
-                  <ShieldCheck className="text-green-400" size={26} />
+                  <ShieldCheck className="text-emerald-400" size={26} />
                 )}
 
                 <h2 className="text-xl font-bold">
@@ -150,13 +165,13 @@ export default function ScamCallChecker() {
                 </h2>
               </div>
 
-              <p className="whitespace-pre-line text-sm leading-7 text-[#F1E8D5]/80">
+              <p className="whitespace-pre-line text-sm leading-7 text-[#FFFBEB]/85">
                 {result}
               </p>
 
               <button
                 onClick={resetChecker}
-                className="mt-5 flex items-center gap-2 text-sm text-[#A78BFA] hover:underline"
+                className="hg-btn mt-5 inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-2 text-sm font-medium text-[#FCD34D] hover:bg-[#F59E0B]/20"
               >
                 <RotateCcw size={16} />
                 Check another call
@@ -165,7 +180,7 @@ export default function ScamCallChecker() {
           )}
         </section>
 
-        <p className="mt-6 text-center text-xs leading-5 text-[#F1E8D5]/50">
+        <p className="hg-fade-in hg-delay-4 mt-6 text-center text-xs leading-5 text-[#FFFBEB]/55">
           This tool checks only the description you provide. It does not
           identify callers, verify phone numbers, or confirm criminal activity.
           Avoid publicly accusing or identifying anyone based on this result.

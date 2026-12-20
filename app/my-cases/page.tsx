@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BackToDashboard from "../components/BackToDashboard";
 import {
   ArrowLeft,
   FolderOpen,
@@ -90,25 +91,34 @@ export default function MyCasesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white px-5 py-8 md:px-10">
-      <div className="max-w-6xl mx-auto">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-[#64E9F5] hover:text-white transition mb-8"
-        >
-          <ArrowLeft size={18} />
-          Back to Dashboard
-        </Link>
+    <main className="relative min-h-screen overflow-hidden bg-[#060818] text-white px-5 py-8 md:px-10">
+      {/* Midnight Cobalt & Periwinkle Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-0 h-[28rem] w-[28rem] rounded-full bg-[#818CF8]/18 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#38BDF8]/15 blur-[145px]" />
+      </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="mb-8">
+          <BackToDashboard
+            href="/dashboard"
+            label="Back to Dashboard"
+            borderColor="rgba(129, 140, 248, 0.35)"
+            bgColor="rgba(129, 140, 248, 0.12)"
+            textColor="#C7D2FE"
+          />
+        </div>
+
+        <div className="hg-fade-up flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <p className="text-[#64E9F5] text-sm tracking-[0.25em] mb-2">
+            <p className="text-[#818CF8] text-sm font-semibold tracking-[0.25em] mb-2">
               CLIENT PORTAL
             </p>
-            <h1 className="text-3xl md:text-4xl font-bold">
+            <h1 className="hg-gradient-text bg-gradient-to-r from-[#E0E7FF] via-[#818CF8] to-[#38BDF8] bg-clip-text text-3xl md:text-4xl font-bold text-transparent">
               My Cases
             </h1>
-            <p className="text-gray-400 mt-2">
+            <p className="text-indigo-100/65 mt-2">
               View and track the complaints you have submitted.
             </p>
           </div>
@@ -116,17 +126,17 @@ export default function MyCasesPage() {
           <button
             onClick={loadCases}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/30 hover:bg-[#3B0F6A]/60 transition disabled:opacity-50"
+            className="hg-btn hg-btn-shimmer inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#818CF8]/35 bg-[#818CF8]/15 hover:bg-[#818CF8]/25 disabled:opacity-50"
           >
             <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
             Refresh
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <div className="hg-fade-up hg-delay-1 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div className="hg-card rounded-2xl border border-[#818CF8]/20 bg-[#101433]/75 p-5 backdrop-blur-xl">
             <p className="text-gray-400 text-sm">Total Cases</p>
-            <h2 className="text-3xl font-bold text-[#64E9F5] mt-2">
+            <h2 className="text-3xl font-bold text-[#818CF8] mt-2">
               {cases.length}
             </h2>
           </div>
@@ -171,7 +181,7 @@ export default function MyCasesPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] text-center py-16 px-5">
             <FolderOpen
               size={45}
-              className="mx-auto text-[#64E9F5] mb-4"
+              className="mx-auto text-[#818CF8] mb-4"
             />
             <h2 className="text-xl font-semibold mb-2">
               No Cases Found
@@ -181,7 +191,7 @@ export default function MyCasesPage() {
             </p>
             <Link
               href="/submit-complaint"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 bg-[#3B0F6A] border border-[#64E9F5]/40 hover:bg-[#52158f] transition"
+              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 bg-[#312E81] border border-[#818CF8]/40 hover:bg-[#4338CA] transition"
             >
               <FileText size={18} />
               Submit a Complaint
@@ -192,7 +202,7 @@ export default function MyCasesPage() {
             {cases.map((item) => (
               <article
                 key={item.id}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 md:p-6 hover:border-[#64E9F5]/30 transition"
+                className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-5 md:p-6 hover:border-[#818CF8]/30 transition"
               >
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
                   <div>
@@ -224,7 +234,7 @@ export default function MyCasesPage() {
 
                 <div className="flex flex-wrap gap-x-6 gap-y-3 mt-5 pt-4 border-t border-white/10 text-sm text-gray-400">
                   <span className="flex items-center gap-2">
-                    <CalendarDays size={16} className="text-[#64E9F5]" />
+                    <CalendarDays size={16} className="text-[#818CF8]" />
                     Submitted:{" "}
                     {new Date(item.created_at).toLocaleDateString()}
                   </span>

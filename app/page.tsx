@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase";
+import Reveal from "./components/Reveal";
 
 type CyberReport = {
   id: string;
@@ -275,10 +276,10 @@ export default function ClientDashboard() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#040206] text-white">
-        <div className="text-center">
+      <main className="flex min-h-screen items-center justify-center bg-[#05040A] text-white">
+        <div className="hg-scale-in text-center">
           <RefreshCw
-            className="mx-auto mb-4 animate-spin text-[#64E9F5]"
+            className="mx-auto mb-4 animate-spin text-[#38BDF8]"
             size={35}
           />
           <p className="text-white/60">
@@ -290,26 +291,29 @@ export default function ClientDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#05040A] text-white">
       {/* Background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#3B0F6A]/30 blur-[140px]" />
-        <div className="absolute -right-40 top-60 h-96 w-96 rounded-full bg-[#64E9F5]/10 blur-[140px]" />
+        <div className="hg-dot-grid absolute inset-0 opacity-40" />
+        <div className="hg-float absolute -left-40 top-20 h-[28rem] w-[28rem] rounded-full bg-[#A855F7]/22 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-40 top-60 h-[28rem] w-[28rem] rounded-full bg-[#38BDF8]/16 blur-[145px]" />
+        <div className="hg-float-fast absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#6366F1]/14 blur-[130px]" />
       </div>
+      <div className="hg-scanline" />
 
       {/* Navigation */}
-      <nav className="relative z-10 border-b border-white/10 bg-[#040206]/80 backdrop-blur-xl">
+      <nav className="hg-fade-down relative z-10 border-b border-white/10 bg-[#05040A]/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#64E9F5]/30 bg-[#64E9F5]/10">
-              <ShieldCheck className="text-[#64E9F5]" size={27} />
+          <Link href="/" className="group flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#38BDF8]/35 bg-gradient-to-br from-[#38BDF8]/15 to-[#A855F7]/15 shadow-lg shadow-[#38BDF8]/10 transition duration-300 group-hover:scale-105 group-hover:border-[#38BDF8]/70">
+              <ShieldCheck className="text-[#38BDF8] transition group-hover:text-white" size={27} />
             </div>
 
             <div>
               <h1 className="text-lg font-black tracking-[0.15em]">
-                HEX<span className="text-[#64E9F5]">GUARD</span>
+                HEX<span className="bg-gradient-to-r from-[#38BDF8] to-[#A855F7] bg-clip-text text-transparent">GUARD</span>
               </h1>
-              <p className="text-[9px] tracking-widest text-white/40">
+              <p className="text-[9px] tracking-widest text-white/45">
                 CLIENT PORTAL
               </p>
             </div>
@@ -317,14 +321,22 @@ export default function ClientDashboard() {
 
           <div className="flex items-center gap-3">
             <Link
+              href="/dashboard"
+              className="hg-btn hidden items-center gap-2 rounded-xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-4 py-2.5 text-sm font-semibold text-[#38BDF8] hover:border-[#38BDF8]/60 hover:bg-[#38BDF8]/20 sm:inline-flex"
+            >
+              Dashboard
+              <ArrowRight size={15} />
+            </Link>
+
+            <Link
               href="/notifications"
-              className="relative rounded-xl border border-white/10 bg-white/5 p-3 text-white/70 transition hover:border-[#64E9F5]/40 hover:text-[#64E9F5]"
+              className="hg-btn relative rounded-xl border border-white/10 bg-white/5 p-3 text-white/70 hover:border-[#A855F7]/50 hover:text-[#E879F9]"
               aria-label="Notifications"
             >
               <Bell size={19} />
 
               {unreadNotifications > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#64E9F5] px-1 text-[10px] font-bold text-[#040206]">
+                <span className="hg-border-pulse absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-[#38BDF8] to-[#A855F7] px-1 text-[10px] font-bold text-white">
                   {unreadNotifications}
                 </span>
               )}
@@ -332,7 +344,7 @@ export default function ClientDashboard() {
 
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 transition hover:border-red-400/40 hover:text-red-300"
+              className="hg-btn flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:border-rose-400/50 hover:bg-rose-500/10 hover:text-rose-300"
             >
               <LogOut size={17} />
               <span className="hidden sm:inline">Logout</span>
@@ -343,24 +355,25 @@ export default function ClientDashboard() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-10">
         {/* Welcome */}
-        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="hg-fade-up mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-xs font-bold tracking-[0.25em] text-[#64E9F5]">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-3.5 py-1 text-xs font-bold tracking-[0.22em] text-[#38BDF8]">
+              <span className="h-2 w-2 rounded-full bg-[#38BDF8] hg-border-pulse" />
               YOUR PERSONAL SPACE
             </p>
 
-            <h2 className="text-3xl font-black sm:text-4xl">
+            <h2 className="hg-gradient-text bg-gradient-to-r from-white via-[#BAE6FD] to-[#D8B4FE] bg-clip-text text-3xl font-black text-transparent sm:text-4xl">
               Welcome back, {userName}
             </h2>
 
-            <p className="mt-3 text-sm text-white/50">
+            <p className="mt-3 text-sm text-white/55">
               Manage your complaints, consultations and case progress.
             </p>
           </div>
 
           <Link
             href="/submit-complaint"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-4 font-bold text-[#040206] transition hover:bg-white"
+            className="hg-btn hg-btn-shimmer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#818CF8] px-6 py-4 font-bold text-[#05040A] shadow-lg shadow-[#38BDF8]/25 hover:shadow-[#38BDF8]/40"
           >
             <FilePlus2 size={19} />
             Submit Complaint
@@ -369,7 +382,7 @@ export default function ClientDashboard() {
 
         {/* Error */}
         {error && (
-          <div className="mb-7 flex items-start gap-3 rounded-xl border border-yellow-400/20 bg-yellow-400/5 p-4 text-sm text-yellow-200">
+          <div className="hg-fade-up mb-7 flex items-start gap-3 rounded-xl border border-amber-400/25 bg-amber-400/8 p-4 text-sm text-amber-200">
             <AlertCircle className="mt-0.5 shrink-0" size={19} />
             <p>{error}</p>
           </div>
@@ -377,48 +390,60 @@ export default function ClientDashboard() {
 
         {/* Statistics */}
         <div className="mb-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Total Complaints"
-            value={reports.length}
-            icon={<FolderOpen size={23} />}
-          />
+          <div className="hg-fade-up hg-delay-1">
+            <StatCard
+              title="Total Complaints"
+              value={reports.length}
+              icon={<FolderOpen size={23} />}
+              accent="text-[#38BDF8] border-[#38BDF8]/25 hover:border-[#38BDF8]/60 hover:shadow-[#38BDF8]/15"
+            />
+          </div>
 
-          <StatCard
-            title="Active Cases"
-            value={pendingReports.length}
-            icon={<Clock size={23} />}
-          />
+          <div className="hg-fade-up hg-delay-2">
+            <StatCard
+              title="Active Cases"
+              value={pendingReports.length}
+              icon={<Clock size={23} />}
+              accent="text-[#FBBF24] border-[#FBBF24]/25 hover:border-[#FBBF24]/60 hover:shadow-[#FBBF24]/15"
+            />
+          </div>
 
-          <StatCard
-            title="Appointments"
-            value={appointments.length}
-            icon={<CalendarDays size={23} />}
-          />
+          <div className="hg-fade-up hg-delay-3">
+            <StatCard
+              title="Appointments"
+              value={appointments.length}
+              icon={<CalendarDays size={23} />}
+              accent="text-[#34D399] border-[#34D399]/25 hover:border-[#34D399]/60 hover:shadow-[#34D399]/15"
+            />
+          </div>
 
-          <StatCard
-            title="Unread Notifications"
-            value={unreadNotifications}
-            icon={<Bell size={23} />}
-          />
+          <div className="hg-fade-up hg-delay-4">
+            <StatCard
+              title="Unread Notifications"
+              value={unreadNotifications}
+              icon={<Bell size={23} />}
+              accent="text-[#C084FC] border-[#C084FC]/25 hover:border-[#C084FC]/60 hover:shadow-[#C084FC]/15"
+            />
+          </div>
         </div>
 
         {/* Main grid */}
-        <div className="grid gap-7 lg:grid-cols-3">
+        <Reveal className="grid gap-7 lg:grid-cols-3">
           {/* Complaints */}
-          <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl lg:col-span-2">
+          <section className="hg-card rounded-2xl border border-[#38BDF8]/15 bg-[#0F0B1E]/65 p-6 shadow-xl shadow-black/25 backdrop-blur-xl hover:border-[#38BDF8]/35 lg:col-span-2">
             <div className="mb-6 flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-bold">My Complaints</h3>
-                <p className="mt-1 text-sm text-white/40">
+                <p className="mt-1 text-sm text-white/45">
                   Your recently submitted cybercrime reports
                 </p>
               </div>
 
               <Link
                 href="/my-cases"
-                className="flex items-center gap-1 text-sm text-[#64E9F5] hover:text-white"
+                className="group flex items-center gap-1 text-sm font-medium text-[#38BDF8] transition hover:text-white"
               >
-                View all <ArrowRight size={15} />
+                View all <ArrowRight size={15} className="transition group-hover:translate-x-1" />
               </Link>
             </div>
 
@@ -433,7 +458,7 @@ export default function ClientDashboard() {
                 {reports.slice(0, 5).map((report) => (
                   <div
                     key={report.id}
-                    className="rounded-xl border border-white/10 bg-black/20 p-4"
+                    className="rounded-xl border border-white/10 bg-black/25 p-4 transition duration-300 hover:border-[#38BDF8]/40 hover:bg-[#38BDF8]/[0.04]"
                   >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
@@ -441,18 +466,18 @@ export default function ClientDashboard() {
                           {report.incident_type}
                         </p>
 
-                        <p className="mt-1 text-xs text-white/40">
+                        <p className="mt-1 text-xs text-white/45">
                           {report.platform || "Platform not specified"} ·{" "}
                           {new Date(report.created_at).toLocaleDateString()}
                         </p>
                       </div>
 
-                      <span className="w-fit rounded-full border border-[#64E9F5]/20 bg-[#64E9F5]/10 px-3 py-1.5 text-xs text-[#64E9F5]">
+                      <span className="w-fit rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3 py-1.5 text-xs font-medium text-[#38BDF8]">
                         {formatStatus(report.internal_status)}
                       </span>
                     </div>
 
-                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/50">
+                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/55">
                       {report.description}
                     </p>
                   </div>
@@ -462,10 +487,10 @@ export default function ClientDashboard() {
           </section>
 
           {/* Quick Actions */}
-          <section className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+          <section className="hg-card rounded-2xl border border-[#A855F7]/20 bg-[#0F0B1E]/65 p-6 shadow-xl shadow-black/25 backdrop-blur-xl hover:border-[#A855F7]/40">
             <h3 className="text-xl font-bold">Quick Actions</h3>
 
-            <p className="mb-6 mt-1 text-sm text-white/40">
+            <p className="mb-6 mt-1 text-sm text-white/45">
               Access your client services
             </p>
 
@@ -499,13 +524,13 @@ export default function ClientDashboard() {
               />
             </div>
           </section>
-        </div>
+        </Reveal>
 
         {/* Cyber Safety Services */}
-        <section className="mt-10">
+        <Reveal className="mt-10" delay={80}>
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="mb-2 text-xs font-bold tracking-[0.25em] text-[#64E9F5]">
+              <p className="mb-2 text-xs font-bold tracking-[0.25em] text-[#A855F7]">
                 HEXGUARD PROTECTION CENTER
               </p>
 
@@ -513,59 +538,75 @@ export default function ClientDashboard() {
                 Cyber Safety Services
               </h3>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/45">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">
                 Explore security tools, cybercrime support and legal
                 resources available through HEXGUARD.
               </p>
             </div>
 
-            <span className="w-fit rounded-full border border-[#64E9F5]/30 bg-[#64E9F5]/10 px-4 py-2 text-sm font-semibold text-[#64E9F5]">
+            <span className="w-fit rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-4 py-2 text-sm font-semibold text-[#38BDF8]">
               {services.length} Available Tools
             </span>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => {
+            {services.map((service, index) => {
               const Icon = service.icon;
+              const delayClass = `hg-delay-${(index % 8) + 1}`;
+              const cardTints = [
+                "hover:border-[#84CC16]/60 hover:bg-[#84CC16]/[0.07] text-[#84CC16]",
+                "hover:border-[#FB7185]/60 hover:bg-[#FB7185]/[0.07] text-[#FB7185]",
+                "hover:border-[#F59E0B]/60 hover:bg-[#F59E0B]/[0.07] text-[#F59E0B]",
+                "hover:border-[#F472B6]/60 hover:bg-[#F472B6]/[0.07] text-[#F472B6]",
+                "hover:border-[#EF4444]/60 hover:bg-[#EF4444]/[0.07] text-[#EF4444]",
+                "hover:border-[#EAB308]/60 hover:bg-[#EAB308]/[0.07] text-[#EAB308]",
+                "hover:border-[#C084FC]/60 hover:bg-[#C084FC]/[0.07] text-[#C084FC]",
+                "hover:border-[#D99B73]/60 hover:bg-[#D99B73]/[0.07] text-[#D99B73]",
+                "hover:border-[#5EEAD4]/60 hover:bg-[#5EEAD4]/[0.07] text-[#5EEAD4]",
+                "hover:border-[#F43F5E]/60 hover:bg-[#F43F5E]/[0.07] text-[#F43F5E]",
+                "hover:border-[#60A5FA]/60 hover:bg-[#60A5FA]/[0.07] text-[#60A5FA]",
+                "hover:border-[#FB923C]/60 hover:bg-[#FB923C]/[0.07] text-[#FB923C]",
+              ];
+              const tint = cardTints[index % cardTints.length];
 
               return (
                 <Link
                   key={service.name}
                   href={service.href}
-                  className="group relative overflow-hidden rounded-2xl border border-[#3B0F6A]/80 bg-white/[0.035] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-[#64E9F5]/60 hover:bg-[#3B0F6A]/20"
+                  className={`hg-fade-up ${delayClass} hg-card group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0F0B1E]/65 p-6 backdrop-blur-xl ${tint.split(" ").slice(0, 2).join(" ")} hover:shadow-2xl hover:shadow-black/40`}
                 >
-                  <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#3B0F6A]/30 blur-3xl transition group-hover:bg-[#64E9F5]/10" />
+                  <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#A855F7]/15 blur-3xl transition duration-500 group-hover:scale-125 group-hover:bg-[#38BDF8]/15" />
 
                   <div className="relative">
                     <div className="mb-5 flex items-center justify-between">
-                      <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/40 p-3 transition group-hover:border-[#64E9F5]/50 group-hover:bg-[#3B0F6A]/70">
+                      <div className="rounded-xl border border-white/15 bg-white/[0.06] p-3 transition duration-300 group-hover:scale-110 group-hover:border-white/30">
                         <Icon
                           size={27}
-                          className="text-[#64E9F5]"
+                          className={tint.split(" ")[2]}
                         />
                       </div>
 
-                      <span className="text-xs font-bold tracking-widest text-white/25">
+                      <span className="text-xs font-bold tracking-widest text-white/30">
                         TOOL {service.number}
                       </span>
                     </div>
 
-                    <h4 className="text-base font-bold transition group-hover:text-[#64E9F5]">
+                    <h4 className="text-base font-bold text-white transition group-hover:text-white">
                       {service.name}
                     </h4>
 
-                    <p className="mt-3 min-h-[72px] text-sm leading-6 text-white/45">
+                    <p className="mt-3 min-h-[72px] text-sm leading-6 text-white/50">
                       {service.description}
                     </p>
 
                     <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                      <span className="text-sm font-semibold text-[#64E9F5]">
+                      <span className={`text-sm font-semibold ${tint.split(" ")[2]}`}>
                         Open Tool
                       </span>
 
                       <ArrowRight
                         size={17}
-                        className="text-[#64E9F5] transition group-hover:translate-x-1"
+                        className={`${tint.split(" ")[2]} transition duration-300 group-hover:translate-x-1.5`}
                       />
                     </div>
                   </div>
@@ -573,116 +614,120 @@ export default function ClientDashboard() {
               );
             })}
           </div>
-        </section>
+        </Reveal>
 
         {/* Appointments */}
-        <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
-          <div className="mb-6">
-            <h3 className="text-xl font-bold">My Consultations</h3>
+        <Reveal className="mt-10">
+          <section className="hg-card rounded-2xl border border-[#34D399]/15 bg-[#0F0B1E]/65 p-6 backdrop-blur-xl hover:border-[#34D399]/35">
+            <div className="mb-6">
+              <h3 className="text-xl font-bold">My Consultations</h3>
 
-            <p className="mt-1 text-sm text-white/40">
-              Your lawyer consultation requests and appointments
-            </p>
-          </div>
-
-          {appointments.length === 0 ? (
-            <EmptyState
-              icon={<CalendarDays size={30} />}
-              title="No appointments yet"
-              description="Your consultation requests will appear here."
-            />
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {appointments.slice(0, 4).map((appointment) => (
-                <div
-                  key={appointment.id}
-                  className="rounded-xl border border-white/10 bg-black/20 p-5"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <CalendarDays
-                      className="text-[#64E9F5]"
-                      size={22}
-                    />
-
-                    <span className="rounded-full bg-[#3B0F6A]/40 px-3 py-1 text-xs text-[#64E9F5]">
-                      {formatStatus(appointment.status)}
-                    </span>
-                  </div>
-
-                  <p className="mt-4 text-sm font-semibold">
-                    {appointment.appointment_date
-                      ? new Date(
-                          appointment.appointment_date
-                        ).toLocaleString()
-                      : "Date pending"}
-                  </p>
-
-                  <p className="mt-2 text-sm text-white/45">
-                    {appointment.consultation_reason ||
-                      "General consultation"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Notifications */}
-        <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h3 className="text-xl font-bold">Recent Notifications</h3>
-
-              <p className="mt-1 text-sm text-white/40">
-                Updates related to your account and cases
+              <p className="mt-1 text-sm text-white/45">
+                Your lawyer consultation requests and appointments
               </p>
             </div>
-          </div>
 
-          {notifications.length === 0 ? (
-            <EmptyState
-              icon={<Bell size={28} />}
-              title="No notifications"
-              description="New case updates will appear here."
-            />
-          ) : (
-            <div className="space-y-3">
-              {notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className="flex gap-3 rounded-xl border border-white/10 bg-black/20 p-4"
-                >
-                  <div className="mt-1 text-[#64E9F5]">
-                    {notification.is_read ? (
-                      <CheckCircle2 size={20} />
-                    ) : (
-                      <Bell size={20} />
-                    )}
+            {appointments.length === 0 ? (
+              <EmptyState
+                icon={<CalendarDays size={30} />}
+                title="No appointments yet"
+                description="Your consultation requests will appear here."
+              />
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {appointments.slice(0, 4).map((appointment) => (
+                  <div
+                    key={appointment.id}
+                    className="rounded-xl border border-white/10 bg-black/25 p-5 transition duration-300 hover:border-[#34D399]/40"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <CalendarDays
+                        className="text-[#34D399]"
+                        size={22}
+                      />
+
+                      <span className="rounded-full border border-[#34D399]/25 bg-[#34D399]/10 px-3 py-1 text-xs text-[#34D399]">
+                        {formatStatus(appointment.status)}
+                      </span>
+                    </div>
+
+                    <p className="mt-4 text-sm font-semibold">
+                      {appointment.appointment_date
+                        ? new Date(
+                            appointment.appointment_date
+                          ).toLocaleString()
+                        : "Date pending"}
+                    </p>
+
+                    <p className="mt-2 text-sm text-white/50">
+                      {appointment.consultation_reason ||
+                        "General consultation"}
+                    </p>
                   </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </Reveal>
 
-                  <div className="min-w-0">
-                    <p className="font-semibold">
-                      {notification.title}
-                    </p>
+        {/* Notifications */}
+        <Reveal className="mt-7">
+          <section className="hg-card rounded-2xl border border-[#C084FC]/15 bg-[#0F0B1E]/65 p-6 backdrop-blur-xl hover:border-[#C084FC]/35">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold">Recent Notifications</h3>
 
-                    <p className="mt-1 text-sm leading-6 text-white/50">
-                      {notification.message}
-                    </p>
-
-                    <p className="mt-2 text-xs text-white/30">
-                      {new Date(
-                        notification.created_at
-                      ).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                <p className="mt-1 text-sm text-white/45">
+                  Updates related to your account and cases
+                </p>
+              </div>
             </div>
-          )}
-        </section>
+
+            {notifications.length === 0 ? (
+              <EmptyState
+                icon={<Bell size={28} />}
+                title="No notifications"
+                description="New case updates will appear here."
+              />
+            ) : (
+              <div className="space-y-3">
+                {notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className="flex gap-3 rounded-xl border border-white/10 bg-black/25 p-4 transition duration-300 hover:border-[#C084FC]/40"
+                  >
+                    <div className="mt-1 text-[#C084FC]">
+                      {notification.is_read ? (
+                        <CheckCircle2 size={20} />
+                      ) : (
+                        <Bell size={20} />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="font-semibold">
+                        {notification.title}
+                      </p>
+
+                      <p className="mt-1 text-sm leading-6 text-white/55">
+                        {notification.message}
+                      </p>
+
+                      <p className="mt-2 text-xs text-white/35">
+                        {new Date(
+                          notification.created_at
+                        ).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </Reveal>
 
         {/* Footer */}
-        <footer className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/30">
+        <footer className="mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/35">
           HEXGUARD Client Portal · Cybersecurity Awareness & Legal Support
         </footer>
       </div>
@@ -694,19 +739,21 @@ function StatCard({
   title,
   value,
   icon,
+  accent = "text-[#38BDF8] border-white/10 hover:border-[#38BDF8]/50",
 }: {
   title: string;
   value: number;
   icon: ReactNode;
+  accent?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl">
+    <div className={`hg-card rounded-2xl border bg-[#0F0B1E]/65 p-6 backdrop-blur-xl hover:shadow-xl ${accent}`}>
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-sm text-white/50">{title}</p>
-        <span className="text-[#64E9F5]">{icon}</span>
+        <p className="text-sm text-white/55">{title}</p>
+        <span className="transition-transform duration-300">{icon}</span>
       </div>
 
-      <p className="text-3xl font-black">{value}</p>
+      <p className="text-3xl font-black text-white">{value}</p>
     </div>
   );
 }
@@ -725,23 +772,23 @@ function ActionLink({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-4 transition hover:border-[#64E9F5]/40 hover:bg-[#3B0F6A]/20"
+      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-black/25 p-4 transition duration-300 hover:translate-x-1 hover:border-[#A855F7]/50 hover:bg-[#A855F7]/10"
     >
-      <span className="text-[#64E9F5]">{icon}</span>
+      <span className="text-[#38BDF8] transition group-hover:scale-110 group-hover:text-[#D8B4FE]">{icon}</span>
 
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">
           {title}
         </span>
 
-        <span className="mt-1 block text-xs text-white/40">
+        <span className="mt-1 block text-xs text-white/45">
           {description}
         </span>
       </span>
 
       <ArrowRight
         size={16}
-        className="shrink-0 text-white/40"
+        className="shrink-0 text-white/40 transition group-hover:translate-x-1 group-hover:text-white"
       />
     </Link>
   );
@@ -757,14 +804,14 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-white/10 bg-black/10 px-5 py-10 text-center">
-      <div className="mb-3 flex justify-center text-[#64E9F5]/70">
+    <div className="rounded-xl border border-dashed border-white/15 bg-black/15 px-5 py-10 text-center">
+      <div className="hg-icon-bob mb-3 flex justify-center text-[#38BDF8]/75">
         {icon}
       </div>
 
       <p className="font-semibold">{title}</p>
 
-      <p className="mt-2 text-sm text-white/40">
+      <p className="mt-2 text-sm text-white/45">
         {description}
       </p>
     </div>

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "../../lib/supabase";
+import BackToDashboard from "../components/BackToDashboard";
 
 type Lawyer = {
   id: string;
@@ -350,7 +351,7 @@ export default function LawyerDashboard() {
 
     return {
       label: "Pending Review",
-      style: "border-[#64E9F5]/30 bg-[#64E9F5]/10 text-[#64E9F5]",
+      style: "border-[#FBBF24]/30 bg-[#FBBF24]/10 text-[#FBBF24]",
     };
   }
 
@@ -398,7 +399,7 @@ export default function LawyerDashboard() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#040206] text-[#64E9F5]">
+      <main className="flex min-h-screen items-center justify-center bg-[#0E0806] text-[#FBBF24]">
         <Loader2 className="mr-3 animate-spin" />
         Loading lawyer dashboard...
       </main>
@@ -406,27 +407,41 @@ export default function LawyerDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#040206] px-6 py-10 text-white">
-      <div className="mx-auto max-w-6xl">
+    <main className="relative min-h-screen overflow-hidden bg-[#0E0806] px-6 py-10 text-white">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="hg-dot-grid absolute inset-0 opacity-30" />
+        <div className="hg-float absolute -left-36 top-10 h-[28rem] w-[28rem] rounded-full bg-[#FBBF24]/15 blur-[145px]" />
+        <div className="hg-float-slow absolute -right-36 top-1/2 h-[26rem] w-[26rem] rounded-full bg-[#F87171]/14 blur-[145px]" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-6xl">
 
         {/* Header */}
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <header className="hg-fade-down mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#FBBF24]/15 pb-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/40 p-3">
-              <Scale className="text-[#64E9F5]" size={30} />
+            <div className="rounded-xl border border-[#FBBF24]/30 bg-[#FBBF24]/12 p-3 shadow-lg shadow-[#FBBF24]/10">
+              <Scale className="text-[#FBBF24]" size={30} />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold">HEX-GUARD</h1>
-              <p className="text-sm text-gray-400">Lawyer Dashboard</p>
+              <h1 className="hg-gradient-text bg-gradient-to-r from-[#FEF3C7] via-[#FBBF24] to-[#F87171] bg-clip-text text-2xl font-bold text-transparent">
+                HEX-GUARD
+              </h1>
+              <p className="text-sm text-[#FDE68A]/70">Lawyer Dashboard</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <BackToDashboard
+              href="/dashboard"
+              label="Client Dashboard"
+              borderColor="rgba(251, 191, 36, 0.3)"
+              bgColor="rgba(251, 191, 36, 0.08)"
+              textColor="#FCD34D"
+            />
             {lawyer && (
               <button
                 onClick={refreshDashboard}
-                className="flex items-center gap-2 rounded-xl border border-[#64E9F5]/30 px-4 py-2 text-[#64E9F5] hover:bg-[#3B0F6A]/30"
+                className="hg-btn flex items-center gap-2 rounded-xl border border-[#FBBF24]/30 bg-[#1E110D]/70 px-4 py-2 text-[#FBBF24] hover:bg-[#FBBF24]/15"
               >
                 <RefreshCw size={16} />
                 Refresh
@@ -445,7 +460,7 @@ export default function LawyerDashboard() {
 
         {/* Welcome */}
         <section className="mb-8">
-          <p className="mb-2 text-sm text-[#64E9F5]">LAWYER PORTAL</p>
+          <p className="mb-2 text-sm text-[#FBBF24]">LAWYER PORTAL</p>
 
           <h2 className="mb-2 text-3xl font-bold">
             Welcome, {lawyer?.full_name || "Lawyer"}
@@ -457,7 +472,7 @@ export default function LawyerDashboard() {
         {message && (
           <div
             role="status"
-            className="mb-6 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/20 p-4 text-sm text-gray-200"
+            className="mb-6 rounded-xl border border-[#FBBF24]/30 bg-[#4A2511]/20 p-4 text-sm text-gray-200"
           >
             {message}
           </div>
@@ -479,7 +494,7 @@ export default function LawyerDashboard() {
 
             <Link
               href="/lawyer-dashboard/profile"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#FBBF24] px-5 py-3 font-semibold text-[#0E0806]"
             >
               Submit Professional Profile
               <ArrowRight size={17} />
@@ -489,9 +504,9 @@ export default function LawyerDashboard() {
           <>
             {/* Verification and Profile */}
             <section className="mb-8 grid gap-5 md:grid-cols-2">
-              <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
+              <div className="rounded-2xl border border-[#4A2511] bg-white/[0.04] p-6">
                 <div className="mb-4 flex items-center gap-3">
-                  <ShieldCheck className="text-[#64E9F5]" size={26} />
+                  <ShieldCheck className="text-[#FBBF24]" size={26} />
                   <h3 className="text-xl font-semibold">
                     Verification Status
                   </h3>
@@ -508,9 +523,9 @@ export default function LawyerDashboard() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
+              <div className="rounded-2xl border border-[#4A2511] bg-white/[0.04] p-6">
                 <div className="mb-4 flex items-center gap-3">
-                  <UserRound className="text-[#64E9F5]" size={26} />
+                  <UserRound className="text-[#FBBF24]" size={26} />
                   <h3 className="text-xl font-semibold">Profile</h3>
                 </div>
 
@@ -532,7 +547,7 @@ export default function LawyerDashboard() {
 
                 <Link
                   href="/lawyer-dashboard/profile"
-                  className="mt-4 inline-flex items-center gap-2 text-sm text-[#64E9F5] hover:underline"
+                  className="mt-4 inline-flex items-center gap-2 text-sm text-[#FBBF24] hover:underline"
                 >
                   Manage Profile <ArrowRight size={15} />
                 </Link>
@@ -583,7 +598,7 @@ export default function LawyerDashboard() {
               {!caseError && cases.length === 0 && (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
                   <FileText
-                    className="mx-auto mb-4 text-[#64E9F5]"
+                    className="mx-auto mb-4 text-[#FBBF24]"
                     size={40}
                   />
 
@@ -608,12 +623,12 @@ export default function LawyerDashboard() {
                   return (
                     <article
                       key={item.id}
-                      className="rounded-2xl border border-[#3B0F6A]/70 bg-white/[0.04] p-6 transition hover:border-[#64E9F5]/40"
+                      className="rounded-2xl border border-[#4A2511]/70 bg-white/[0.04] p-6 transition hover:border-[#FBBF24]/40"
                     >
                       {/* Case information */}
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                          <h3 className="text-lg font-bold text-[#64E9F5]">
+                          <h3 className="text-lg font-bold text-[#FBBF24]">
                             {item.incident_type}
                           </h3>
 
@@ -646,8 +661,8 @@ export default function LawyerDashboard() {
                       </p>
 
                       {/* Status update */}
-                      <div className="mt-6 rounded-xl border border-[#64E9F5]/20 bg-[#3B0F6A]/15 p-4">
-                        <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#64E9F5]">
+                      <div className="mt-6 rounded-xl border border-[#FBBF24]/20 bg-[#4A2511]/15 p-4">
+                        <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#FBBF24]">
                           <RefreshCw size={17} />
                           Update Case Status
                         </h4>
@@ -663,7 +678,7 @@ export default function LawyerDashboard() {
                                 [item.id]: event.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-[#64E9F5]/30 bg-[#040206] px-4 py-3 text-sm text-white outline-none focus:border-[#64E9F5]"
+                            className="w-full rounded-xl border border-[#FBBF24]/30 bg-[#0E0806] px-4 py-3 text-sm text-white outline-none focus:border-[#FBBF24]"
                           >
                             {CASE_STATUSES.map((option) => (
                               <option
@@ -678,7 +693,7 @@ export default function LawyerDashboard() {
                           <button
                             onClick={() => updateCaseStatus(item.id)}
                             disabled={updatingCaseId === item.id}
-                            className="flex items-center justify-center gap-2 rounded-xl bg-[#64E9F5] px-5 py-3 font-semibold text-[#040206] disabled:opacity-50"
+                            className="flex items-center justify-center gap-2 rounded-xl bg-[#FBBF24] px-5 py-3 font-semibold text-[#0E0806] disabled:opacity-50"
                           >
                             {updatingCaseId === item.id ? (
                               <Loader2 size={17} className="animate-spin" />
@@ -701,7 +716,7 @@ export default function LawyerDashboard() {
                       <div className="mt-5 rounded-xl border border-purple-400/20 bg-black/30 p-4">
                         <div className="mb-4 flex items-center gap-2">
                           <LockKeyhole
-                            className="text-[#64E9F5]"
+                            className="text-[#FBBF24]"
                             size={19}
                           />
 
@@ -737,7 +752,7 @@ export default function LawyerDashboard() {
                             rows={3}
                             maxLength={5000}
                             placeholder="Write your private case observations, legal research, or follow-up notes..."
-                            className="w-full resize-y rounded-xl border border-white/10 bg-[#040206] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-500 focus:border-[#64E9F5]/60"
+                            className="w-full resize-y rounded-xl border border-white/10 bg-[#0E0806] px-4 py-3 text-sm text-white outline-none placeholder:text-gray-500 focus:border-[#FBBF24]/60"
                           />
 
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -752,7 +767,7 @@ export default function LawyerDashboard() {
                                 savingNoteCaseId === item.id ||
                                 !(noteInputs[item.id] || "").trim()
                               }
-                              className="flex items-center gap-2 rounded-xl border border-[#64E9F5]/30 bg-[#3B0F6A]/40 px-4 py-2 text-sm text-[#64E9F5] hover:bg-[#3B0F6A]/70 disabled:opacity-50"
+                              className="flex items-center gap-2 rounded-xl border border-[#FBBF24]/30 bg-[#4A2511]/40 px-4 py-2 text-sm text-[#FBBF24] hover:bg-[#4A2511]/70 disabled:opacity-50"
                             >
                               {savingNoteCaseId === item.id ? (
                                 <Loader2
@@ -823,7 +838,7 @@ export default function LawyerDashboard() {
               {!appointmentError && appointments.length === 0 && (
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
                   <CalendarDays
-                    className="mx-auto mb-4 text-[#64E9F5]"
+                    className="mx-auto mb-4 text-[#FBBF24]"
                     size={40}
                   />
 
@@ -839,11 +854,11 @@ export default function LawyerDashboard() {
                 {appointments.map((appointment) => (
                   <article
                     key={appointment.id}
-                    className="rounded-2xl border border-[#3B0F6A]/70 bg-white/[0.04] p-5"
+                    className="rounded-2xl border border-[#4A2511]/70 bg-white/[0.04] p-5"
                   >
                     <div className="flex flex-wrap justify-between gap-3">
                       <div>
-                        <h3 className="font-semibold text-[#64E9F5]">
+                        <h3 className="font-semibold text-[#FBBF24]">
                           Consultation Request
                         </h3>
 
@@ -853,7 +868,7 @@ export default function LawyerDashboard() {
                         </p>
                       </div>
 
-                      <span className="h-fit rounded-full border border-[#64E9F5]/30 px-3 py-1 text-xs text-[#64E9F5]">
+                      <span className="h-fit rounded-full border border-[#FBBF24]/30 px-3 py-1 text-xs text-[#FBBF24]">
                         {appointment.status || "Pending"}
                       </span>
                     </div>
@@ -871,9 +886,9 @@ export default function LawyerDashboard() {
             <section className="grid gap-5 md:grid-cols-2">
               <Link
                 href="/lawyer-dashboard/profile"
-                className="rounded-2xl border border-[#64E9F5]/20 bg-[#3B0F6A]/20 p-6 transition hover:bg-[#3B0F6A]/40"
+                className="rounded-2xl border border-[#FBBF24]/20 bg-[#4A2511]/20 p-6 transition hover:bg-[#4A2511]/40"
               >
-                <FileText className="mb-4 text-[#64E9F5]" size={28} />
+                <FileText className="mb-4 text-[#FBBF24]" size={28} />
                 <h3 className="text-lg font-semibold">
                   Professional Profile
                 </h3>
@@ -882,9 +897,9 @@ export default function LawyerDashboard() {
                 </p>
               </Link>
 
-              <div className="rounded-2xl border border-[#64E9F5]/20 bg-[#3B0F6A]/20 p-6">
+              <div className="rounded-2xl border border-[#FBBF24]/20 bg-[#4A2511]/20 p-6">
                 <CalendarDays
-                  className="mb-4 text-[#64E9F5]"
+                  className="mb-4 text-[#FBBF24]"
                   size={28}
                 />
                 <h3 className="text-lg font-semibold">
@@ -946,8 +961,8 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#3B0F6A] bg-white/[0.04] p-6">
-      <div className="mb-4 text-[#64E9F5]">{icon}</div>
+    <div className="rounded-2xl border border-[#4A2511] bg-white/[0.04] p-6">
+      <div className="mb-4 text-[#FBBF24]">{icon}</div>
       <p className="text-sm text-gray-400">{title}</p>
       <p className="mt-2 text-3xl font-bold">{value}</p>
     </div>
