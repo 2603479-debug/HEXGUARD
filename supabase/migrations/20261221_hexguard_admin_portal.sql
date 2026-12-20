@@ -724,4 +724,4 @@ ON public.lawyers
 FOR SELECT
 TO authenticated
 USING (public.is_admin());
-ROLLBACK;
+COMMIT;

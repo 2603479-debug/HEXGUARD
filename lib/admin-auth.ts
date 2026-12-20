@@ -288,12 +288,12 @@ export async function requireAdmin(
       );
     }
 
-    if (request.method === "DELETE") {
-      return authorizationFailure(
-        "Permanent deletion is disabled. Use archival instead.",
-        405
-      );
-    }
+    if (request.method !== "GET") {
+  return authorizationFailure(
+    "Administrative write operations are temporarily disabled.",
+    405
+  );
+}
 
     return {
       ok: true,
