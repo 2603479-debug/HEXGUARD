@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,6 +27,44 @@ import { createClient } from "../../lib/supabase";
 import Reveal from "../components/Reveal";
 import BackToDashboard from "../components/BackToDashboard";
 
+type LawyerApplicationStatus =
+  | "not_submitted"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "unavailable";
+
+const LAWYER_APPLICATION_STATUS: Record<
+  LawyerApplicationStatus,
+  { label: string; style: string; description: string }
+> = {
+  not_submitted: {
+    label: "Not submitted",
+    style: "border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#5EEAD4]",
+    description: "Submit your professional credentials for administrator review.",
+  },
+  pending: {
+    label: "Pending review",
+    style: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+    description: "Your application is awaiting independent credential verification.",
+  },
+  approved: {
+    label: "Application approved",
+    style: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+    description: "If your lawyer account has been activated, sign in using Lawyer Login.",
+  },
+  rejected: {
+    label: "Application rejected",
+    style: "border-rose-400/30 bg-rose-400/10 text-rose-300",
+    description: "Contact support if you have questions about your application.",
+  },
+  unavailable: {
+    label: "Status unavailable",
+    style: "border-slate-400/30 bg-slate-400/10 text-slate-300",
+    description: "Open your application to check its status or try again later.",
+  },
+};
+
 type Report = {
   id: string;
   incident_type: string;
@@ -46,6 +83,11 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [reportError, setReportError] = useState("");
 
+  const [lawyerStatus, setLawyerStatus] =
+    useState<LawyerApplicationStatus>("unavailable");
+
+  const applicationStatus = LAWYER_APPLICATION_STATUS[lawyerStatus];
+
   useEffect(() => {
     async function loadDashboard() {
       const supabase = createClient();
@@ -62,6 +104,33 @@ export default function DashboardPage() {
         }
 
         setEmail(user.email ?? "");
+
+        // Read only the application associated with the authenticated account.
+        // The displayed status never grants a role or changes verification.
+        try {
+          const { data: application, error: applicationError } = await supabase
+            .from("lawyers")
+            .select("id, verification_status")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+          if (applicationError) {
+            setLawyerStatus("unavailable");
+          } else if (!application) {
+            setLawyerStatus("not_submitted");
+          } else if (
+            application.verification_status === "pending" ||
+            application.verification_status === "approved" ||
+            application.verification_status === "rejected"
+          ) {
+            setLawyerStatus(application.verification_status);
+          } else {
+            setLawyerStatus("unavailable");
+          }
+        } catch {
+          // Application status errors must not prevent complaint history loading.
+          setLawyerStatus("unavailable");
+        }
 
         const { data, error } = await supabase
           .from("cyber_reports")
@@ -303,6 +372,48 @@ export default function DashboardPage() {
             </p>
           </div>
         </section>
+
+        {/* Lawyer Application */}
+        <Reveal className="mt-8" delay={40}>
+          <section className="hg-card rounded-3xl border border-[#2DD4BF]/25 bg-gradient-to-br from-[#0A2533]/80 via-[#0A1929]/85 to-[#0D2137]/70 p-6 shadow-xl shadow-black/25 backdrop-blur-xl sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="shrink-0 rounded-2xl border border-amber-400/25 bg-amber-400/10 p-3">
+                  <Scale className="h-8 w-8 text-amber-300" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">
+                    Lawyer Application
+                  </h2>
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
+                    {applicationStatus.description}
+                  </p>
+                </div>
+              </div>
+              <span
+                role="status"
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${applicationStatus.style}`}
+              >
+                {applicationStatus.label}
+              </span>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-white/10 pt-5">
+              <Link
+                href="/lawyer-dashboard/profile"
+                className="hg-btn hg-btn-shimmer inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2DD4BF] to-[#60A5FA] px-5 py-3 text-sm font-bold text-[#040B14] shadow-lg shadow-[#2DD4BF]/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5EEAD4]"
+              >
+                <Scale size={17} />
+                {lawyerStatus === "not_submitted"
+                  ? "Apply as a Lawyer"
+                  : "Open Professional Profile"}
+              </Link>
+              <span className="text-xs leading-5 text-slate-400">
+                Lawyer access requires administrator approval.
+              </span>
+            </div>
+          </section>
+        </Reveal>
 
         {/* Complaint Overview */}
         <Reveal className="mt-10" delay={60}>
