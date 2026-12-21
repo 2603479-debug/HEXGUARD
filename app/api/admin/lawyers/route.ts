@@ -1,333 +1,196 @@
 import { NextResponse } from "next/server";
-import {
-  isMissingRelationOrColumnError,
-  isValidUuid,
-  logAdminAudit,
-  requireAdmin,
-  sanitizeText,
-} from "@/lib/admin-auth";
+import { isValidUuid, requireAdmin } from "@/lib/admin-auth";
 import type { AdminLawyerRecord } from "@/lib/admin-types";
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function fail(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status });
+}
+
+const detailKeys = [
+  "user_id",
+  "full_name",
+  "bar_council",
+  "bar_registration_number",
+  "education",
+  "specialization",
+  "city",
+  "experience_years",
+  "introduction",
+  "verification_docs_url",
+] as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isReviewedDetails(value: unknown): value is Record<string, unknown> {
+  if (!isRecord(value) || Object.keys(value).length !== detailKeys.length) {
+    return false;
+  }
+  if (!isValidUuid(value.user_id) || typeof value.full_name !== "string") {
+    return false;
+  }
+  return detailKeys.every((key) => {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) return false;
+    if (key === "experience_years") {
+      const years = value[key];
+      return years === null || (typeof years === "number" && Number.isInteger(years));
+    }
+    return value[key] === null || typeof value[key] === "string";
+  });
+}
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
+  if (!auth.adminClient) return fail("Administrator service unavailable.", 503);
 
-  const { db } = auth;
+  const db = auth.adminClient;
 
   try {
-    let rawLawyers: Array<Record<string, unknown>> = [];
-    const extRes = await db
-      .from("lawyers")
-      .select(
-        "id, user_id, full_name, specialization, city, bar_council, bar_registration_number, education, experience_years, introduction, verification_status, account_status, verification_docs_url, admin_notes, suspended_reason, created_at"
-      )
-      .order("created_at", { ascending: false });
-
-    if (!extRes.error) {
-      rawLawyers = (extRes.data ?? []) as Array<Record<string, unknown>>;
-    } else if (isMissingRelationOrColumnError(extRes.error)) {
-      const basicRes = await db
+    const [lawyerResult, reportResult] = await Promise.all([
+      db
         .from("lawyers")
         .select(
-          "id, user_id, full_name, specialization, city, bar_council, bar_registration_number, education, experience_years, introduction, verification_status, created_at"
+          "id, user_id, full_name, specialization, city, bar_council, bar_registration_number, education, experience_years, introduction, verification_status, account_status, verification_docs_url, admin_notes, suspended_reason, created_at"
         )
-        .order("created_at", { ascending: false });
-      rawLawyers = (basicRes.data ?? []) as Array<Record<string, unknown>>;
-    }
+        .order("created_at", { ascending: false }),
+      db.from("cyber_reports").select("id, assigned_lawyer_id, internal_status"),
+    ]);
 
-    const { data: reports } = await db
-      .from("cyber_reports")
-      .select("id, assigned_lawyer_id, internal_status");
+    if (lawyerResult.error || reportResult.error) {
+      console.error("Admin lawyers GET failed", {
+        lawyers: lawyerResult.error?.code,
+        reports: reportResult.error?.code,
+      });
+      return fail("Unable to load lawyer applications.", 500);
+    }
 
     const assignedMap = new Map<string, number>();
     const completedMap = new Map<string, number>();
-    for (const r of reports ?? []) {
-      const lid = r.assigned_lawyer_id ? String(r.assigned_lawyer_id) : null;
-      if (!lid) continue;
-      assignedMap.set(lid, (assignedMap.get(lid) ?? 0) + 1);
-      const st = String(r.internal_status || "").toLowerCase();
-      if (["resolved", "closed", "completed"].includes(st)) {
-        completedMap.set(lid, (completedMap.get(lid) ?? 0) + 1);
+    for (const row of reportResult.data ?? []) {
+      const id = row.assigned_lawyer_id;
+      if (typeof id !== "string") continue;
+      assignedMap.set(id, (assignedMap.get(id) ?? 0) + 1);
+      const status = String(row.internal_status ?? "").toLowerCase();
+      if (["resolved", "closed", "completed"].includes(status)) {
+        completedMap.set(id, (completedMap.get(id) ?? 0) + 1);
       }
     }
 
-    const lawyers: AdminLawyerRecord[] = rawLawyers.map((l) => {
-      const id = String(l.id);
+    // Preserve nulls and empty strings exactly for the reviewed snapshot.
+    const lawyers: AdminLawyerRecord[] = (lawyerResult.data ?? []).map((row) => {
+      const id = String(row.id);
       return {
         id,
-        user_id: l.user_id ? String(l.user_id) : null,
-        full_name: String(l.full_name ?? "Unnamed Lawyer"),
-        specialization: l.specialization ? String(l.specialization) : null,
-        city: l.city ? String(l.city) : null,
-        bar_council: l.bar_council ? String(l.bar_council) : null,
-        bar_registration_number: l.bar_registration_number
-          ? String(l.bar_registration_number)
-          : null,
-        education: l.education ? String(l.education) : null,
+        user_id: stringOrNull(row.user_id),
+        full_name: String(row.full_name),
+        specialization: stringOrNull(row.specialization),
+        city: stringOrNull(row.city),
+        bar_council: stringOrNull(row.bar_council),
+        bar_registration_number: stringOrNull(row.bar_registration_number),
+        education: stringOrNull(row.education),
         experience_years:
-          typeof l.experience_years === "number" ? l.experience_years : null,
-        introduction: l.introduction ? String(l.introduction) : null,
-        verification_status: l.verification_status
-          ? String(l.verification_status)
-          : "pending",
-        account_status: l.account_status ? String(l.account_status) : "active",
-        verification_docs_url: l.verification_docs_url
-          ? String(l.verification_docs_url)
-          : null,
-        admin_notes: l.admin_notes ? String(l.admin_notes) : null,
-        suspended_reason: l.suspended_reason
-          ? String(l.suspended_reason)
-          : null,
-        created_at: l.created_at ? String(l.created_at) : null,
+          typeof row.experience_years === "number" ? row.experience_years : null,
+        introduction: stringOrNull(row.introduction),
+        verification_status: stringOrNull(row.verification_status),
+        account_status: stringOrNull(row.account_status),
+        verification_docs_url: stringOrNull(row.verification_docs_url),
+        admin_notes: stringOrNull(row.admin_notes),
+        suspended_reason: stringOrNull(row.suspended_reason),
+        created_at: stringOrNull(row.created_at),
         assigned_cases_count: assignedMap.get(id) ?? 0,
         completed_cases_count: completedMap.get(id) ?? 0,
       };
     });
 
-    return NextResponse.json({ lawyers });
-  } catch (err) {
-    console.error("Admin lawyers GET error:", err);
-    return NextResponse.json(
-      { error: "Failed to load lawyers." },
-      { status: 500 }
-    );
+    return NextResponse.json({ lawyers }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return fail("Unable to load lawyer applications.", 500);
   }
 }
 
 export async function PATCH(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.ok) return auth.response;
-
-  const { db, adminClient, user: currentAdmin } = auth;
+  if (!auth.adminClient) return fail("Administrator service unavailable.", 503);
 
   try {
-    const body = (await request.json().catch(() => ({}))) as {
-      id?: string;
-      verification_status?: "pending" | "approved" | "rejected";
-      account_status?: "active" | "suspended";
-      admin_notes?: string;
-      reason?: string;
-      reassign_to_lawyer_id?: string;
-    };
+    const body: unknown = await request.json().catch(() => null);
+    if (!isRecord(body)) return fail("Invalid request.", 400);
 
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json({ error: "Invalid lawyer ID." }, { status: 400 });
+    const allowedFields = new Set([
+      "id",
+      "verification_status",
+      "reason",
+      "reviewed_details",
+    ]);
+    if (Object.keys(body).some((key) => !allowedFields.has(key))) {
+      return fail("Only application approval and rejection are enabled.", 400);
     }
-    const reason = sanitizeText(body.reason || "", 500);
-
-    const { data: lawyer } = await db
-      .from("lawyers")
-      .select("id, user_id, full_name, verification_status")
-      .eq("id", body.id)
-      .maybeSingle();
-
-    if (!lawyer) {
-      return NextResponse.json({ error: "Lawyer not found." }, { status: 404 });
+    if (!isValidUuid(body.id)) return fail("Invalid lawyer ID.", 400);
+    const decision = body.verification_status;
+    if (decision !== "approved" && decision !== "rejected") {
+      return fail("Choose approval or rejection.", 400);
     }
-
-    // Optional: reassign all cases from this lawyer to another approved lawyer
-    if (body.reassign_to_lawyer_id) {
-      if (!isValidUuid(body.reassign_to_lawyer_id)) {
-        return NextResponse.json(
-          { error: "Invalid target lawyer ID." },
-          { status: 400 }
-        );
-      }
-      const { data: targetLawyer } = await db
-        .from("lawyers")
-        .select("id, full_name, verification_status")
-        .eq("id", body.reassign_to_lawyer_id)
-        .maybeSingle();
-
-      if (!targetLawyer || targetLawyer.verification_status !== "approved") {
-        return NextResponse.json(
-          { error: "Target lawyer must be approved." },
-          { status: 400 }
-        );
-      }
-
-      await db
-        .from("cyber_reports")
-        .update({ assigned_lawyer_id: body.reassign_to_lawyer_id })
-        .eq("assigned_lawyer_id", body.id);
-
-      await db
-        .from("admin_cases")
-        .update({ assigned_lawyer_id: body.reassign_to_lawyer_id })
-        .eq("assigned_lawyer_id", body.id);
-
-      await logAdminAudit({
-        db,
-        admin: currentAdmin,
-        request,
-        action: "lawyer.reassign_cases",
-        entityType: "lawyer",
-        entityId: body.id,
-        newValues: { reassigned_to: body.reassign_to_lawyer_id },
-        reason: reason || `Reassigned cases to ${targetLawyer.full_name}`,
-      });
-
-      return NextResponse.json({
-        success: true,
-        message: `All assigned cases reassigned to ${targetLawyer.full_name}.`,
-      });
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (reason.length < 5 || reason.length > 500) {
+      return fail("A review reason of 5 to 500 characters is required.", 400);
+    }
+    if (!isReviewedDetails(body.reviewed_details)) {
+      return fail("Refresh and review the full application before deciding.", 400);
     }
 
-    const updates: Record<string, unknown> = {};
-    if (body.verification_status) {
-      updates.verification_status = body.verification_status;
-    }
-    if (body.account_status) {
-      updates.account_status = body.account_status;
-      updates.suspended_reason =
-        body.account_status === "suspended" ? reason || null : null;
-    }
-    if (body.admin_notes !== undefined) {
-      updates.admin_notes = sanitizeText(body.admin_notes, 4000);
-    }
-
-    const { error } = await db
-      .from("lawyers")
-      .update(updates)
-      .eq("id", body.id);
+    const { data, error } = await auth.adminClient.rpc("hexguard_admin_review_lawyer", {
+      p_actor_id: auth.user.id,
+      p_lawyer_id: body.id,
+      p_decision: decision,
+      p_reason: reason,
+      p_reviewed_details: body.reviewed_details,
+    });
 
     if (error) {
-      if (isMissingRelationOrColumnError(error) && updates.verification_status) {
-        const retry = await db
-          .from("lawyers")
-          .update({ verification_status: updates.verification_status })
-          .eq("id", body.id);
-        if (retry.error) {
-          return NextResponse.json(
-            { error: retry.error.message },
-            { status: 400 }
-          );
-        }
-      } else {
-        return NextResponse.json({ error: error.message }, { status: 400 });
+      // Expose only known, intentionally raised validation messages.
+      const messages: Record<string, number> = {
+        "Administrator privileges required": 403,
+        "Invalid verification decision": 400,
+        "A verification reason is required": 400,
+        "Lawyer application not found": 404,
+        "Invalid applicant account": 400,
+        "Application is not eligible for review": 409,
+        "Application details changed. Refresh and review again": 409,
+        "Applicant profile not found": 409,
+        "Applicant account is not eligible": 409,
+        "Applicant authentication is not eligible": 409,
+        "Required credentials are missing": 400,
+      };
+      const status = messages[error.message];
+      if (error.code === "P0001" && typeof status === "number") {
+        return fail(error.message, status);
       }
+      console.error("Lawyer review RPC failed", { code: error.code });
+      return fail("Unable to complete the verification decision.", 500);
     }
 
-    // Sync profile role and auth status when verified/suspended
-    if (lawyer.user_id) {
-      if (body.verification_status === "approved") {
-        await db
-          .from("profiles")
-          .update({ role: "lawyer" })
-          .eq("id", lawyer.user_id);
-      }
-      if (body.account_status && adminClient) {
-        await adminClient.auth.admin.updateUserById(String(lawyer.user_id), {
-          ban_duration: body.account_status === "suspended" ? "720h" : "none",
-        });
-      }
-      if (body.verification_status || body.account_status) {
-        const statusMsg = body.verification_status
-          ? `Your lawyer verification status is now "${body.verification_status}".`
-          : `Your lawyer account has been ${body.account_status === "suspended" ? "suspended" : "reactivated"}.`;
-        await db.from("notifications").insert({
-          recipient_id: lawyer.user_id,
-          title: "HexGuard Lawyer Account Update",
-          message: `${statusMsg}${reason ? ` Note: ${reason}` : ""}`,
-          notification_type: "admin_decision",
-          is_read: false,
-        });
-      }
+    if (!isRecord(data) || data.success !== true || data.verification_status !== decision) {
+      return fail("The verification result could not be confirmed. Refresh the application.", 500);
     }
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: body.verification_status
-        ? `lawyer.verify.${body.verification_status}`
-        : body.account_status
-          ? `lawyer.status.${body.account_status}`
-          : "lawyer.update",
-      entityType: "lawyer",
-      entityId: body.id,
-      previousValues: { verification_status: lawyer.verification_status },
-      newValues: updates,
-      reason: reason || "Updated by administrator",
-    });
 
     return NextResponse.json({
       success: true,
-      message: "Lawyer record updated successfully.",
+      message: decision === "approved"
+        ? "Lawyer application approved and account role activated."
+        : "Lawyer application rejected.",
+      verification_status: decision,
     });
-  } catch (err) {
-    console.error("Admin lawyers PATCH error:", err);
-    return NextResponse.json(
-      { error: "Failed to update lawyer." },
-      { status: 500 }
-    );
+  } catch {
+    return fail("Unable to complete the verification decision.", 500);
   }
 }
 
-export async function DELETE(request: Request) {
-  const auth = await requireAdmin(request);
-  if (!auth.ok) return auth.response;
-
-  const { db, user: currentAdmin } = auth;
-
-  try {
-    const body = (await request.json().catch(() => ({}))) as {
-      id?: string;
-      reason?: string;
-    };
-
-    if (!isValidUuid(body.id)) {
-      return NextResponse.json({ error: "Invalid lawyer ID." }, { status: 400 });
-    }
-    const reason = sanitizeText(body.reason || "", 500);
-    if (!reason) {
-      return NextResponse.json(
-        { error: "A deletion reason is required." },
-        { status: 400 }
-      );
-    }
-
-    const { data: activeAssignments } = await db
-      .from("cyber_reports")
-      .select("id")
-      .eq("assigned_lawyer_id", body.id)
-      .not("internal_status", "in", "(resolved,closed,completed)")
-      .limit(1);
-
-    if (activeAssignments && activeAssignments.length > 0) {
-      return NextResponse.json(
-        {
-          error:
-            "This lawyer still has active assigned cases. Reassign them before removing the lawyer profile.",
-        },
-        { status: 409 }
-      );
-    }
-
-    const { error } = await db.from("lawyers").delete().eq("id", body.id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
-    await logAdminAudit({
-      db,
-      admin: currentAdmin,
-      request,
-      action: "lawyer.delete",
-      entityType: "lawyer",
-      entityId: body.id,
-      reason,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Lawyer profile removed.",
-    });
-  } catch (err) {
-    console.error("Admin lawyers DELETE error:", err);
-    return NextResponse.json(
-      { error: "Failed to delete lawyer." },
-      { status: 500 }
-    );
-  }
-}
+// No DELETE handler. Bulk reassignment, suspension, and deletion are not
+// implemented by this reviewed endpoint.
