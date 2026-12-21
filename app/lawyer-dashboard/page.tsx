@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-
+import ConsultationChatShortcut from "../components/ConsultationChatShortcut";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -818,6 +818,7 @@ export default function LawyerDashboard() {
                 })}
               </div>
             </section>
+<ConsultationChatShortcut side="lawyer" />
 
             {/* Appointments */}
             <section className="mb-10">

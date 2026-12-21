@@ -292,6 +292,7 @@ export async function requireAdmin(
 const path = new URL(request.url).pathname.replace(/\/+$/, "");
 
 const reviewedWrite =
+  (path === "/api/admin/consultations" && method === "PATCH") ||
   (path === "/api/admin/users" &&
     (method === "PATCH" || method === "DELETE")) ||
   (path === "/api/admin/cases" && method === "PATCH") ||

@@ -26,6 +26,7 @@ import {
 import { createClient } from "../../lib/supabase";
 import Reveal from "../components/Reveal";
 import BackToDashboard from "../components/BackToDashboard";
+import ConsultationChatShortcut from "../components/ConsultationChatShortcut";
 
 type LawyerApplicationStatus =
   | "not_submitted"
@@ -216,6 +217,12 @@ export default function DashboardPage() {
 
   const services = [
     {
+      name: "Request Consultation",
+      description: "Book a consultation with an approved lawyer and access your assigned consultation chats.",
+      href: "/consultations",
+      icon: Scale,
+    },
+    {
       name: "URL Security Checker",
       description:
         "Check suspicious website links and identify potential URL threats.",
@@ -285,7 +292,7 @@ export default function DashboardPage() {
       href: "/threat-intelligence",
       icon: ShieldAlert,
     },
-    
+
     {
       name: "About HEX-GUARD",
       description:
@@ -372,6 +379,8 @@ export default function DashboardPage() {
             </p>
           </div>
         </section>
+
+        <ConsultationChatShortcut side="client" />
 
         {/* Lawyer Application */}
         <Reveal className="mt-8" delay={40}>

@@ -1,6 +1,6 @@
 
 "use client";
-
+import ConsultationChatShortcut from "../components/ConsultationChatShortcut";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -212,7 +212,7 @@ export default function ConsultationsPage() {
             <CalendarDays className="text-[#22D3EE]" />
             Consultation Request
           </h2>
-
+<ConsultationChatShortcut side="client" />
           <form onSubmit={handleSubmit} className="space-y-5">
 
             <div>
