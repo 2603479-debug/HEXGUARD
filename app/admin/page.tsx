@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   Bell,
+  CalendarDays,
   Briefcase,
   CheckCircle2,
   ChevronLeft,
@@ -34,8 +35,12 @@ import LawyersSection from "../components/admin/LawyersSection";
 import NotificationsSection from "../components/admin/NotificationsSection";
 import AuditLogsSection from "../components/admin/AuditLogsSection";
 
+import ConsultationsSection from "../components/admin/ConsultationsSection";
+
+type DashboardTab = AdminTab | "consultations";
+
 const NAV_ITEMS: Array<{
-  id: AdminTab;
+  id: DashboardTab;
   label: string;
   icon: typeof LayoutDashboard;
 }> = [
@@ -44,6 +49,7 @@ const NAV_ITEMS: Array<{
   { id: "cases", label: "Cases", icon: Briefcase },
   { id: "reports", label: "Reports", icon: FileText },
   { id: "lawyers", label: "Lawyers", icon: Scale },
+  { id: "consultations", label: "Consultations", icon: CalendarDays },
   { id: "notifications", label: "Announcements", icon: Bell },
   { id: "audit", label: "Audit Logs", icon: Activity },
 ];
@@ -56,13 +62,14 @@ export default function AdminDashboard() {
   const [authorized, setAuthorized] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string>("");
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [stats, setStats] = useState<OverviewStats | null>(null);
   const [lawyers, setLawyers] = useState<AdminLawyerRecord[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [consultationRefresh, setConsultationRefresh] = useState(0);
 
   const [toast, setToast] = useState<{
     type: "success" | "error";
@@ -322,7 +329,10 @@ export default function AdminDashboard() {
             />
             <button
               type="button"
-              onClick={loadOverviewAndLawyers}
+              onClick={() => {
+                setConsultationRefresh((value) => value + 1);
+                void loadOverviewAndLawyers();
+              }}
               disabled={refreshing}
               className="hg-btn inline-flex items-center gap-2 rounded-full border border-[#FBBF24]/35 bg-[#FBBF24]/10 px-4 py-2 text-xs font-semibold text-[#FDE68A] hover:bg-[#FBBF24]/20 disabled:opacity-50"
             >
@@ -391,6 +401,9 @@ export default function AdminDashboard() {
               onToast={showToast}
               onChanged={loadOverviewAndLawyers}
             />
+          )}
+          {activeTab === "consultations" && (
+            <ConsultationsSection refreshVersion={consultationRefresh} />
           )}
           {activeTab === "notifications" && (
             <NotificationsSection onToast={showToast} />
